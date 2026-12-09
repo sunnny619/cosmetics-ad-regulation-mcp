@@ -5,7 +5,7 @@ import { formatClaims, NOTE_CASE, NOTE_REVISION_DATE, searchClaims } from '../sr
 import { CORPUS_VERSION, REGULATION_CHUNKS, REGULATION_UNITS } from '../src/regulation/corpus.generated';
 import { tokenize } from '../src/regulation/keyword';
 import {
-  CASE_NUMBERING_NOTE, getRegulation, searchRegulations, VECTOR_MIN_SCORE,
+  CASE_NUMBERING_NOTE, getRegulation, normalizeQuery, searchRegulations, VECTOR_MIN_SCORE,
 } from '../src/regulation/search';
 import {
   corpusEmbeddings, EMBEDDING_BATCH, EMBEDDING_MODEL, embeddingText, resetSemanticCache, semanticScores,
@@ -277,12 +277,12 @@ describe('regulation search tools (one claim or many, same contract)', () => {
     expect(law14.section.startsWith('제14조')).toBe(true);
   });
 
-  it('rejects 11 claims, blank claims and invalid products', async () => {
+  it('rejects empty or blank claims and invalid products, but not many claims', async () => {
     const rejected = async (args: unknown) => {
       const message = await batch(args);
       return Boolean(message.error ?? message.result.isError);
     };
-    expect(await rejected({ product, claim_texts: Array.from({ length: 11 }, (_, i) => `주장 ${i}`) })).toBe(true);
+    expect(await rejected({ product, claim_texts: Array.from({ length: 11 }, (_, i) => `주장 ${i}`) })).toBe(false);
     expect(await rejected({ product, claim_texts: [] })).toBe(true);
     expect(await rejected({ product, claim_texts: ['  '] })).toBe(true);
     expect(await rejected({ product, claim_texts: ['가'.repeat(301)] })).toBe(true);
@@ -300,20 +300,25 @@ describe('regulation search tools (one claim or many, same contract)', () => {
     expect(await rejected({ product: { ...product, functional_types: ['whitening', 'wrinkle_improvement'] }, claim_texts: ['보습'] })).toBe(false);
   });
 
-  it('keeps the model text within 5,500 characters by dropping lower-ranked results', async () => {
-    const claims = Array.from({ length: 10 }, (_, i) => `광고 표시 화장품 표현 실증 자료 시험 ${i} ${'효능 '.repeat(40)}`.slice(0, 300));
+  it('returns every claim and every result without truncating, embedding claims 50 per AI call', async () => {
+    const claims = Array.from({ length: 60 }, (_, i) => `광고 표시 화장품 표현 실증 자료 시험 ${i} ${'효능 '.repeat(40)}`.slice(0, 300));
     const raw = await searchClaims({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: claims, top_k: 5 }, {});
-    expect(raw.claims.reduce((sum, claim) => sum + claim.results.length, 0)).toBe(50);
+    expect(raw.claims.reduce((sum, claim) => sum + claim.results.length, 0)).toBe(300);
     const { text, outcome } = formatClaims(raw);
-    expect(text.length).toBeLessThanOrEqual(5_500);
-    const kept = outcome.claims.reduce((sum, claim) => sum + claim.results.length, 0);
-    expect(kept).toBeLessThan(50);
-    expect(outcome.claims.some((claim) => claim.limitations.some((note) => note.includes('출력 길이 제한')))).toBe(true);
-    // Each claim loses its lowest-ranked results first.
-    outcome.claims.forEach((claim, i) => {
-      expect(claim.results.map((hit) => hit.chunk_id)).toEqual(raw.claims[i].results.slice(0, claim.results.length).map((hit) => hit.chunk_id));
-    });
-    expect((await batch({ product, claim_texts: claims, top_k: 5 })).result.content[0].text.length).toBeLessThanOrEqual(5_500);
+    expect(outcome).toBe(raw);
+    expect(text.length).toBeGreaterThan(6_000);
+    expect(text).toContain('[주장 60]');
+    expect(text).toContain('60-5)');
+    expect(text).not.toContain('출력 길이 제한');
+
+    const ai = fakeAi();
+    const message = await batch({ product, claim_texts: claims, top_k: 5 }, { AI: ai as unknown as Ai });
+    const result = message.result.structuredContent;
+    expect(result.claims).toHaveLength(60);
+    expect(result.claims.every((claim: { mode: string; results: unknown[] }) => claim.mode === 'hybrid' && claim.results.length === 5)).toBe(true);
+    const queries = claims.map(normalizeQuery);
+    const queryCalls = ai.calls.filter((call) => call.texts.some((text) => queries.includes(text)));
+    expect(queryCalls.map((call) => call.texts.length)).toEqual([EMBEDDING_BATCH, 60 - EMBEDDING_BATCH]);
   });
 
   it('answers one claim through search_regulations exactly as search_regulations_batch does', async () => {

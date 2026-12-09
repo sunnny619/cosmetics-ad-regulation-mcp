@@ -2,7 +2,7 @@ import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { secretMatches, validKey } from '../auth';
 import {
-  DEFAULT_TOP_K, formatClaims, MAX_CLAIMS, MAX_TOP_K, searchClaims, type RegulationSearchInput,
+  DEFAULT_TOP_K, formatClaims, MAX_TOP_K, searchClaims, type RegulationSearchInput,
 } from '../regulation/claims';
 import { getRegulation, type SearchBindings } from '../regulation/search';
 import { REGULATION_KINDS } from '../regulation/types';
@@ -76,8 +76,8 @@ function createServer(bindings: SearchBindings): McpServer {
 
   server.registerTool('search_regulations_batch', {
     title: '화장품 광고 규정 검색 (주장 여러 개)',
-    description: `${SEARCH_DESCRIPTION} 주장 1~${MAX_CLAIMS}개를 claim_texts로 한 번에 보냅니다. 출력 형식은 search_regulations와 같습니다.`,
-    inputSchema: z.object({ claim_texts: z.array(claimText).min(1).max(MAX_CLAIMS), ...searchOptions }).strict(),
+    description: `${SEARCH_DESCRIPTION} 주장 여러 개를 claim_texts로 한 번에 보냅니다(개수 제한 없음). 출력 형식은 search_regulations와 같습니다.`,
+    inputSchema: z.object({ claim_texts: z.array(claimText).min(1), ...searchOptions }).strict(),
     outputSchema: regulationSearchOutput,
     annotations: READ_ONLY,
   }, async ({ claim_texts, product, kinds, top_k }) => run({ product, claim_texts, kinds, top_k }));

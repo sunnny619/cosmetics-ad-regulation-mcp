@@ -13,7 +13,7 @@
 | 도구 | 입력 | 출력 |
 | --- | --- | --- |
 | `search_regulations` | `claim_text`(1~300자), `product`, `kinds`(선택), `top_k`(선택, 1~5, 기본 3) | `{ product, corpus_version, claims: [1개] }` |
-| `search_regulations_batch` | `claim_texts`(1~10개), 나머지는 위와 같음 | `{ product, corpus_version, claims: [입력 순서대로] }` |
+| `search_regulations_batch` | `claim_texts`(1개 이상, 상한 없음), 나머지는 위와 같음 | `{ product, corpus_version, claims: [입력 순서대로] }` |
 | `get_regulation` | `id`(`r012` 또는 `r012-p2`) | 조항 원문 전체와 출처 |
 | `echo` | `text` | 연결 확인용 |
 
@@ -163,7 +163,7 @@ MCP_URL=https://<worker 주소>/mcp npm run eval     # --top-k 8, --json 옵션 
 | `src/regulation/semantic.ts` | bge-m3 임베딩, 코퍼스·질의 캐시, 코사인 점수 |
 | `src/regulation/keyword.ts` | BM25 키워드 검색 |
 | `src/regulation/search.ts` | 주장 하나의 결합(RRF) 검색, 필터, `get_regulation` |
-| `src/regulation/claims.ts` | 두 검색 도구의 공통 입출력(주장 1~10개) |
+| `src/regulation/claims.ts` | 두 검색 도구의 공통 입출력(주장 개수·응답 길이 제한 없음) |
 | `src/shared/contracts/` | 제품 코드·검증 규칙, 검색 요청·응답 예시 |
 | `src/regulation/corpus.generated.ts` | `npm run corpus:build`로 자동 생성 |
 | `scripts/` | 코퍼스 생성·검사, 품질 측정 |

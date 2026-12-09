@@ -1,16 +1,14 @@
 import type { ProductInfo } from '../shared/contracts/types';
 import { CORPUS_VERSION, REGULATION_CHUNKS } from './corpus.generated';
 import { CASE_NUMBERING_NOTE, normalizeQuery, searchRegulations, type SearchBindings, type SearchOutcome } from './search';
-import { prefetchQueryEmbeddings } from './semantic';
+import { EMBEDDING_BATCH, prefetchQueryEmbeddings } from './semantic';
 import type { RegulationChunk, RegulationKind } from './types';
 
-// One input/output contract for search_regulations (one claim) and search_regulations_batch (1–10 claims):
-// both run the same hybrid search per claim and answer { product, corpus_version, claims[] }.
+// One input/output contract for search_regulations (one claim) and search_regulations_batch (any number of claims):
+// both run the same hybrid search per claim and answer { product, corpus_version, claims[] }. Output is not truncated.
 
-export const MAX_CLAIMS = 10;
 export const DEFAULT_TOP_K = 3;
 export const MAX_TOP_K = 5;
-export const TEXT_LIMIT = 5_500;
 const EXCERPT_CHARS = 400;
 
 export interface ClaimResult {
@@ -110,7 +108,7 @@ function claimFrom(claimText: string, outcome: SearchOutcome, semanticNote: stri
 
 /**
  * Searches every claim with searchRegulations (bge-m3 semantic + BM25 keyword, RRF). Query embeddings are computed
- * in one Workers AI call up front; the per-claim searches then reuse them. One claim failing does not stop the others.
+ * up front in Workers AI calls of up to EMBEDDING_BATCH claims; the per-claim searches then reuse them. One claim failing does not stop the others.
  * Product is echoed for the agent's judgment and does not affect ranking.
  */
 export async function searchClaims(
@@ -122,28 +120,32 @@ export async function searchClaims(
 
   let semantic: SearchBindings = bindings;
   let semanticNote: string | undefined;
-  if (bindings.ai) {
-    try {
-      await prefetchQueryEmbeddings(bindings.ai, input.claim_texts.map(normalizeQuery));
-    } catch {
-      // Keep claim text out of logs. Do not retry per claim: answer every claim from keywords.
-      console.error('REGULATION_QUERY_EMBEDDING_FAILED');
-      semantic = {};
-      semanticNote = '의미 검색 중 오류가 났습니다.';
-    }
-  }
-
   const claims: ClaimOutcome[] = [];
-  for (const claimText of input.claim_texts) {
-    try {
-      const outcome = await search(claimText, { topK, kinds: input.kinds }, semantic);
-      claims.push(claimFrom(claimText, outcome, semanticNote, today));
-    } catch {
-      console.error('REGULATION_CLAIM_SEARCH_FAILED');
-      claims.push({
-        claim_text: claimText, status: 'error', mode: null, results: [], limitations: [],
-        errors: [{ code: 'SEARCH_FAILED', message: '이 주장의 규정 검색이 실패했습니다. 다시 시도하세요.' }],
-      });
+  // Claims go in windows of EMBEDDING_BATCH: one Workers AI call embeds a window, then its claims are searched while
+  // those embeddings are still in the query cache. Any number of claims stays within the model's batch size.
+  for (let start = 0; start < input.claim_texts.length; start += EMBEDDING_BATCH) {
+    const window = input.claim_texts.slice(start, start + EMBEDDING_BATCH);
+    if (semantic.ai) {
+      try {
+        await prefetchQueryEmbeddings(semantic.ai, window.map(normalizeQuery));
+      } catch {
+        // Keep claim text out of logs. Do not retry per claim: answer the remaining claims from keywords.
+        console.error('REGULATION_QUERY_EMBEDDING_FAILED');
+        semantic = {};
+        semanticNote = '의미 검색 중 오류가 났습니다.';
+      }
+    }
+    for (const claimText of window) {
+      try {
+        const outcome = await search(claimText, { topK, kinds: input.kinds }, semantic);
+        claims.push(claimFrom(claimText, outcome, semanticNote, today));
+      } catch {
+        console.error('REGULATION_CLAIM_SEARCH_FAILED');
+        claims.push({
+          claim_text: claimText, status: 'error', mode: null, results: [], limitations: [],
+          errors: [{ code: 'SEARCH_FAILED', message: '이 주장의 규정 검색이 실패했습니다. 다시 시도하세요.' }],
+        });
+      }
     }
   }
   return { product: input.product, corpus_version: CORPUS_VERSION, claims };
@@ -186,32 +188,7 @@ function render(outcome: RegulationSearchOutcome): string {
   return lines.join('\n');
 }
 
-/**
- * Text for the model, at most maxChars. When it is too long, the lowest-ranked result of the claim with the most
- * results (the later claim on a tie) is dropped until it fits; structured output is trimmed the same way so both agree.
- */
-export function formatClaims(outcome: RegulationSearchOutcome, maxChars = TEXT_LIMIT): { text: string; outcome: RegulationSearchOutcome } {
-  const trimmed: RegulationSearchOutcome = {
-    ...outcome, claims: outcome.claims.map((claim) => ({ ...claim, results: [...claim.results], limitations: [...claim.limitations] })),
-  };
-  const dropped = new Array<number>(trimmed.claims.length).fill(0);
-  const withNotes = () => ({
-    ...trimmed,
-    claims: trimmed.claims.map((claim, i) => dropped[i] === 0 ? claim : {
-      ...claim, limitations: [...claim.limitations, `출력 길이 제한으로 하위 결과 ${dropped[i]}건을 뺐습니다. top_k를 줄이거나 주장을 나눠 검색하세요.`],
-    }),
-  });
-  let text = render(withNotes());
-  while (text.length > maxChars) {
-    let target = -1;
-    trimmed.claims.forEach((claim, i) => {
-      if (claim.results.length > 0 && (target < 0 || claim.results.length >= trimmed.claims[target].results.length)) target = i;
-    });
-    if (target < 0) break;
-    trimmed.claims[target].results.pop();
-    dropped[target] += 1;
-    text = render(withNotes());
-  }
-  if (text.length > maxChars) text = `${text.slice(0, maxChars - 1)}…`;
-  return { text, outcome: withNotes() };
+/** Text for the model: every claim and every result, not truncated. Structured output is returned as searched. */
+export function formatClaims(outcome: RegulationSearchOutcome): { text: string; outcome: RegulationSearchOutcome } {
+  return { text: render(outcome), outcome };
 }
