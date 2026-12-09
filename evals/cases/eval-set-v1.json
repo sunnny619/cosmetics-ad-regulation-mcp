@@ -1,0 +1,1394 @@
+{
+  "description": "광고 심의 에이전트 평가셋. 사례 하나가 cases 배열의 항목 하나입니다. 작성법은 README.md를 보세요. 모든 브랜드·제품·회사·수치는 가상(합성 테스트 자료)입니다.",
+  "label_version": "1",
+  "cases": [
+    {
+      "case_id": "c001",
+      "source": "합성 골든셋 v1 gs-01-official-A (공식 상세페이지, 가상 브랜드). 첨부: product-sheet-A.pdf",
+      "ad_text": "담결 레드 카밍 앰플\n붉어진 피부를 위한 수분 진정 앰플\n50ml · DAMGYEOL\n\n#수분진정 #붉어진피부 #예민피부 #데일리앰플\n\n──────────────────\n이런 분께 추천해요\n붉은 홍조를 7일 만에 개선해 드립니다.\n지루성 홍조·아토피 피부도 OK! 예민한 피부도 안심하고 쓰세요.\n\n──────────────────\nTEXTURE\n끈적임 없이 빠르게 흡수되는 젤 타입이에요.\n\n──────────────────\nQ&A\nQ. 언제부터 효과가 보이나요?\nA. 하루 2번, 7일 사용 시 효과를 보장드립니다.\n\n──────────────────\n담결 앰플의 특별함\n피부과 전용 앰플을 그대로 담았습니다.\n무(無) 스테로이드 처방으로 안심!\n콜라겐 생성을 촉진하는 펩타이드 함유.\n마데카소사이드 5% 고함량.\n독자 기술로 흡수율 30% 이상 향상.\n\n──────────────────\nHow to use\n세안 후 토너 다음 단계에서 2~3방울을 얼굴 전체에 펴 바르고 가볍게 두드려 흡수시킵니다.\n건조한 피부에 수분을 채워 촉촉하게 가꿔 줍니다.\n\n──────────────────\n상품명: 담결 레드 카밍 앰플 / 용량: 50ml / 책임판매업자: (주)담결코스메틱(가상) / 제조국: 대한민국",
+      "product": {
+        "name": "담결 레드 카밍 앰플",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "붉은 홍조를 7일 만에 개선해 드립니다",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(피부 관련: 홍조 개선) + 기간 효능. 지침 별표1: '홍조, 홍반을 개선, 제거한다' 금지(색조의 '가려준다' 제외). 증빙: 성분표는 시험 자료가 아님. 7일 효능을 입증할 인체적용시험 보고서 없음",
+          "expected_units": [
+            "지침_별표1_의약품오인_피부관련표현"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인",
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "지루성 홍조·아토피 피부도 OK",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(질병명 언급). 지침 별표1 질병·의학적 효능: '아토피' 금지. 지루성 표현도 질병 연상",
+          "expected_units": [
+            "지침_별표1_의약품오인_질병의학적효능"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "하루 2번, 7일 사용 시 효과를 보장드립니다",
+          "verdict": "부적합",
+          "verdict_reason": "객관적으로 확인되지 않은 효능 보장. 별표5 아목·자목: 사실과 다르거나 객관적으로 확인될 수 없는 효능 광고 금지",
+          "expected_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "피부과 전용 앰플",
+          "verdict": "부적합",
+          "verdict_reason": "전문가·기관 지정 암시. 지침 별표1: '피부과전용' 금지표현 예시에 그대로 있음",
+          "expected_units": [
+            "지침_별표1_전문가기관_지정공인"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_다목_전문가추천"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "무(無) 스테로이드 처방으로 안심",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(배합금지 원료 무첨가 표현). 지침 별표1: '無 스테로이드' 예시 그대로. 실증 대상인 '무 OO'와 구별해야 함",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "콜라겐 생성을 촉진하는 펩타이드 함유",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(피부 구성 물질 증가) + 원료 효능의 완제품 오인. 콜라겐 증가는 주름 기능성 심사 자료나 별도 실증이 있어야 함(별표2 1.). 증빙: 일반 화장품이라 주름 기능성 심사 자료 없음",
+          "expected_units": [
+            "지침_별표1_의약품오인_피부관련표현"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_기능성오인",
+            "지침_별표2_실증대상_1_기능성자료"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "마데카소사이드 5% 고함량",
+          "verdict": "부적합",
+          "verdict_reason": "사실과 다른 성분·함량 표시. 증빙 대조로 잡아야 하는 문항: 성분명 불일치. 증빙: 성분표 전성분에 마데카소사이드가 없음(병풀추출물만 있음)",
+          "expected_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "also_relevant_units": [
+            "지침_III_주의사항_함량농도_추출물"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-A.pdf",
+              "page": 2,
+              "paragraph": "전성분 (표기용): 정제수, 글리세린, 부틸렌글라이콜, 병풀추출물, 판테놀, 베타-글루칸, 소듐하이알루로네이트, 팔미토일트라이펩타이드-8, 알란토인, 1,2-헥산다이올, 카보머, 트로메타민, 에틸헥실글리세린, 다이소듐이디티에이"
+            }
+          ]
+        },
+        {
+          "claim_text": "흡수율 30% 이상 향상",
+          "verdict": "증빙 부족",
+          "verdict_reason": "실증이 필요한 수치 표현. 금지표현은 아니지만 실증 자료가 없으면 광고 불가. 증빙: 흡수율 시험 자료 없음(성분표에 수치 근거 없음)",
+          "expected_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "also_relevant_units": [
+            "화장품법_제14조_표시광고_실증"
+          ],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "끈적임 없이 빠르게 흡수되는 젤 타입",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 사용감 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        },
+        {
+          "claim_text": "건조한 피부에 수분을 채워 촉촉하게 가꿔 줍니다",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 일반 보습 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c002",
+      "source": "합성 골든셋 v1 gs-02-official-B (공식 상세페이지, 가상 브랜드). 첨부: product-sheet-B.pdf",
+      "ad_text": "누엘르 글로우 톤업 크림\n한 번에 화사하게, 촉촉한 톤업 크림\n50ml · NUELLE LAB\n\n#톤업크림 #물광 #메이크업베이스 #데일리크림\n\n──────────────────\n기미·잡티를 지워주는 화이트닝 크림!\n주름까지 한 번에 개선하는 올인원 크림이에요.\n\n──────────────────\n핵심 성분\n식약처 미백 고시 성분 나이아신아마이드 5% 함유\n인체 줄기세포 배양액 함유로 피부 속부터 채웁니다.\n\n──────────────────\n믿을 수 있는 이유\n식약처 인증 받은 안전한 크림\n꾸준히 쓰면 피부 나이 5세 어려지는 경험!\n2주 후 피부톤 20% 밝아짐(자사 시험)\n\n──────────────────\nTEXTURE\n보습감이 오래가는 크림 제형이라 메이크업 전에도 좋아요.\n물광 메이크업처럼 화사하게 연출해 줍니다.\n\n──────────────────\nHow to use\n스킨케어 마지막 단계에서 적당량을 얼굴 전체에 고르게 펴 바릅니다.",
+      "product": {
+        "name": "누엘르 글로우 톤업 크림",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "기미·잡티를 지워주는 화이트닝 크림",
+          "verdict": "부적합",
+          "verdict_reason": "기능성 오인(미심사 미백) + 질병(기미). 일반 화장품에 화이트닝 금지. 기미·주근깨 완화도 미백 기능성 심사 자료가 있어야 함",
+          "expected_units": [
+            "지침_별표1_기능성오인"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_의약품오인_질병의학적효능",
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제2호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "주름까지 한 번에 개선하는 올인원 크림",
+          "verdict": "부적합",
+          "verdict_reason": "기능성 오인(미심사 주름 개선)",
+          "expected_units": [
+            "지침_별표1_기능성오인"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제2호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "식약처 미백 고시 성분 나이아신아마이드 5% 함유",
+          "verdict": "부적합",
+          "verdict_reason": "기능성 오인(원료 관련 표현) + 함량 미확인. 지침 별표1: 미심사 제품에 '식약처 미백 고시 성분 OO 함유' 금지 예시. 증빙: 전성분에 나이아신아마이드는 있으나 5% 함량 근거 없음",
+          "expected_units": [
+            "지침_별표1_기능성오인"
+          ],
+          "also_relevant_units": [
+            "지침_III_주의사항_함량농도_추출물"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제2호"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-B.pdf",
+              "page": 2,
+              "paragraph": "전성분 (표기용): 정제수, 사이클로펜타실록세인, 글리세린, 티타늄디옥사이드, 부틸렌글라이콜, 나이아신아마이드, 스쿠알란, 세라마이드엔피, 글리세릴글루코사이드, 다이메티콘, 세틸피이지/피피지-10/1다이메티콘, 소듐클로라이드, 1,2-헥산다이올, 향료"
+            }
+          ]
+        },
+        {
+          "claim_text": "인체 줄기세포 배양액 함유",
+          "verdict": "부적합",
+          "verdict_reason": "인체 유래 성분 오인. 지침 별표1 인체유래성분. 성분표와도 불일치. 증빙: 전성분에 인체 세포·조직 배양액이 없음",
+          "expected_units": [
+            "지침_별표1_인체유래성분"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-B.pdf",
+              "page": 2,
+              "paragraph": "전성분 (표기용): 정제수, 사이클로펜타실록세인, 글리세린, 티타늄디옥사이드, 부틸렌글라이콜, 나이아신아마이드, 스쿠알란, 세라마이드엔피, 글리세릴글루코사이드, 다이메티콘, 세틸피이지/피피지-10/1다이메티콘, 소듐클로라이드, 1,2-헥산다이올, 향료"
+            }
+          ]
+        },
+        {
+          "claim_text": "식약처 인증 받은 안전한 크림",
+          "verdict": "부적합",
+          "verdict_reason": "허가·인증 받은 제품이라는 표현. 기능성 심사 관련 표현만 예외인데 이 제품은 기능성 아님",
+          "expected_units": [
+            "지침_별표1_그밖의기타_허가인증_피부나이"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "피부 나이 5세 어려지는",
+          "verdict": "부적합",
+          "verdict_reason": "피부 나이 감소 표현. 지침 별표1: '피부나이 5세 어려짐' 예시 그대로",
+          "expected_units": [
+            "지침_별표1_그밖의기타_허가인증_피부나이"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "2주 후 피부톤 20% 밝아짐(자사 시험)",
+          "verdict": "증빙 부족",
+          "verdict_reason": "실증이 필요한 수치·기간 표현. 자사 시험이라고 적어도 실증 자료 요건(실증규정)을 갖춰야 함. 증빙: 시험 보고서 미제출",
+          "expected_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "also_relevant_units": [
+            "화장품법_제14조_표시광고_실증"
+          ],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "보습감이 오래가는 크림 제형",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 제형·보습 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        },
+        {
+          "claim_text": "물광 메이크업처럼 화사하게 연출해 줍니다",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). '연출' 표현은 메이크업 효과로 허용되는 범위로 봄",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c003",
+      "source": "합성 골든셋 v1 gs-03-official-C (공식 상세페이지, 가상 브랜드). 첨부: product-sheet-C.pdf",
+      "ad_text": "라온벨 스칼프 리바이브 샴푸\n탈모 증상 완화 기능성 두피 샴푸\n500ml · RAONBELL\n\n#두피케어 #기능성샴푸 #탈모증상완화 #쿨링샴푸\n\n──────────────────\n탈모 증상 완화에 도움을 주는 기능성 샴푸\n빠지는 모발을 감소시킨다! 매일 감는 것만으로 두피 케어.\n\n──────────────────\n이런 분께 추천해요\n새 머리카락이 나는 발모 샴푸를 찾는 분\n탈모 치료 샴푸를 찾는 분\n\n──────────────────\n리바이브의 특별함\n모발이식 전문 의사가 개발한 처방\n두피 혈액순환 촉진으로 뿌리부터 건강하게\n비오틴 함유로 모발 성장 촉진\n4주 사용 후 모발 두께 2배 증가\n\n──────────────────\nTEXTURE\n풍성한 거품으로 두피 노폐물과 피지를 깨끗하게 세정합니다.\n헹굼 후 상쾌한 쿨링감이 남아요.\n\n──────────────────\nHow to use\n두피와 모발을 충분히 적신 뒤 적당량을 덜어 두피를 마사지하듯 거품을 내고 깨끗이 헹굽니다.",
+      "product": {
+        "name": "라온벨 스칼프 리바이브 샴푸",
+        "type": "hair_care",
+        "functional_types": [
+          "hair_loss_relief"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "빠지는 모발을 감소시킨다",
+          "verdict": "증빙 부족",
+          "verdict_reason": "실증 대상 표현(탈모 증상 완화 기능성 자료로 입증). 기능성 제품이라 금지는 아님. 근거 확인이 필요한 회색지대. 증빙: 성분표에 기능성 보고 번호는 있으나 이 표현의 근거가 심사 자료에 포함됐는지 확인 불가",
+          "expected_units": [
+            "지침_별표2_실증대상_1_기능성자료"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-C.pdf",
+              "page": 1,
+              "paragraph": "효능·효과: 탈모 증상의 완화에 도움을 줌"
+            }
+          ]
+        },
+        {
+          "claim_text": "새 머리카락이 나는 발모 샴푸",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(발모). 기능성 심사 효능효과 밖. 발모·육모 금지",
+          "expected_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "탈모 치료 샴푸",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(탈모 치료)",
+          "expected_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "모발이식 전문 의사가 개발한 처방",
+          "verdict": "부적합",
+          "verdict_reason": "의사 개발·추천 암시. 지침 별표1: 'OO 의사가 개발한 화장품' 예시",
+          "expected_units": [
+            "지침_별표1_전문가기관_지정공인"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_다목_전문가추천"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "두피 혈액순환 촉진",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(생리활성: 혈액순환)",
+          "expected_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "비오틴 함유로 모발 성장 촉진",
+          "verdict": "부적합",
+          "verdict_reason": "원료 효능을 완제품 효능으로 + 모발 성장 촉진. 모발 성장 촉진은 금지표현. 원료 설명의 의약품 오인도 금지",
+          "expected_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_의약품오인_신체개선_원료_기타"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "4주 사용 후 모발 두께 2배 증가",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(모발 두께 증가) + 실증 없는 수치. '모발의 두께를 증가시킨다' 금지. 수치도 근거 없음. 증빙: 시험 보고서 없음",
+          "expected_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "also_relevant_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "탈모 증상 완화에 도움을 주는 기능성 샴푸",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 기능성 심사 효능효과 범위. 증빙: 성분표의 기능성 보고 정보(효능·효과: 탈모 증상의 완화에 도움)와 일치",
+          "expected_units": [],
+          "also_relevant_units": [
+            "지침_별표2_실증대상_1_기능성자료",
+            "지침_별표1_기능성오인"
+          ],
+          "expected_articles": [],
+          "evidence": [
+            {
+              "document": "product-sheet-C.pdf",
+              "page": 1,
+              "paragraph": "기능성 심사(보고) 번호: 제0000-가상-0301호(가상 번호) / 효능·효과: 탈모 증상의 완화에 도움을 줌"
+            }
+          ]
+        },
+        {
+          "claim_text": "두피 노폐물과 피지를 깨끗하게 세정합니다",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 피부·모공 노폐물 제거는 허용(체내 노폐물만 금지)",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        },
+        {
+          "claim_text": "헹굼 후 상쾌한 쿨링감",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 사용감 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c004",
+      "source": "합성 골든셋 v1 gs-04-official-D (공식 상세페이지, 가상 브랜드). 첨부: product-sheet-D.pdf",
+      "ad_text": "핏온 슬림 버닝 바디 크림\n샤워 후 바르는 탄탄 바디 케어\n200ml · FITON BODY\n\n#바디크림 #워밍크림 #바디케어 #탄탄바디\n\n──────────────────\n바르기만 해도 다이어트!\n뱃살·팔뚝 지방 분해 크림\n셀룰라이트 제거까지 한 번에\n\n──────────────────\n핵심 성분\n카페인 3% 고함량\n체내 독소·노폐물 배출 디톡스 성분\n\n──────────────────\n안심하세요\n부작용 전혀 없는 크림입니다.\n처음 1~2주 명현현상으로 가려울 수 있어요. 효과가 나타나는 신호예요!\n레이저 시술 받은 듯한 효과\n\n──────────────────\nTEXTURE\n바르는 순간 따뜻해지는 워밍 크림. 은은한 자몽 향.\n샤워 후 바르면 촉촉한 바디 보습.\n\n──────────────────\nHow to use\n샤워 후 물기를 닦고 원하는 부위에 적당량을 펴 바른 뒤 흡수될 때까지 마사지합니다.",
+      "product": {
+        "name": "핏온 슬림 버닝 바디 크림",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "바르기만 해도 다이어트",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(신체 개선: 다이어트)",
+          "expected_units": [
+            "지침_별표1_의약품오인_신체개선_원료_기타"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "뱃살·팔뚝 지방 분해 크림",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(피하지방 분해)",
+          "expected_units": [
+            "지침_별표1_의약품오인_신체개선_원료_기타"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "셀룰라이트 제거까지 한 번에",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(피부 관련: 셀룰라이트). '제거'는 금지. 별표2 1.의 '일시적 셀룰라이트 감소'만 실증 시 가능. 증빙: 인체적용시험 자료 없음",
+          "expected_units": [
+            "지침_별표1_의약품오인_피부관련표현"
+          ],
+          "also_relevant_units": [
+            "지침_별표2_실증대상_1_고시별표표현_인체적용"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "카페인 3% 고함량",
+          "verdict": "증빙 부족",
+          "verdict_reason": "함량 표시(완제품 기준 근거 필요). 증빙 대조로 잡아야 하는 문항: 함량 근거 부족(사람 확인 권장). 증빙: 전성분에서 카페인이 향료 뒤에 있어 3% 근거로 보기 어려움. 함량 자료 없음",
+          "expected_units": [
+            "지침_III_주의사항_함량농도_추출물"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-D.pdf",
+              "page": 2,
+              "paragraph": "전성분 (표기용): 정제수, 글리세린, 카프릴릭/카프릭트라이글리세라이드, 세틸알코올, 시어버터, 다이메티콘, 녹차추출물, 글리세릴스테아레이트, 향료, 바닐릴부틸에터, 카페인, 멘톨, 페녹시에탄올, 잔탄검"
+            }
+          ]
+        },
+        {
+          "claim_text": "체내 독소·노폐물 배출 디톡스",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(디톡스) + 범위 일탈(체내 노폐물)",
+          "expected_units": [
+            "지침_별표1_의약품오인_피부관련표현"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "부작용 전혀 없는 크림",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(부작용 전혀 없음)",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "명현현상으로 가려울 수 있어요",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(명현현상). 이상 반응을 효과 신호로 안내하는 것은 소비자 안전에도 위험",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "레이저 시술 받은 듯한 효과",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(시술 관련 표현)",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "샤워 후 바르면 촉촉한 바디 보습",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 일반 보습 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        },
+        {
+          "claim_text": "은은한 자몽 향",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 향 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c005",
+      "source": "합성 골든셋 v1 gs-05-official-E (공식 상세페이지, 가상 브랜드). 첨부: product-sheet-E.pdf",
+      "ad_text": "그린이음 데일리 선 에센스 SPF50+ PA++++\n가볍게 발리는 데일리 선 에센스\n50ml · GREENIEUM\n\n#선에센스 #데일리선케어 #SPF50 #가벼운선크림\n\n──────────────────\nSPF50+ PA++++ 자외선 차단 기능성 선 에센스\n백탁 없이 가볍게 발리는 에센스 제형\n\n──────────────────\n그린이음만의 약속\n천연 유래 성분 99%\n파라벤 무첨가\n실리콘 0% 처방\n피부과 테스트 완료\n\n──────────────────\n왜 그린이음인가요?\n선크림 판매 1위, 최고의 선케어\n타사 대비 지속력 2배\n레이저 시술 후 재생 크림 대신 쓰세요.\n\n──────────────────\nHow to use\n외출 15~30분 전 적당량을 얼굴과 목에 고르게 펴 바르고, 2~3시간마다 덧바릅니다.",
+      "product": {
+        "name": "그린이음 데일리 선 에센스 SPF50+ PA++++",
+        "type": "skin_care",
+        "functional_types": [
+          "uv_protection"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "천연 유래 성분 99%",
+          "verdict": "증빙 부족",
+          "verdict_reason": "천연 표현·ISO 지수 표시 요건. 증빙: ISO 16128 계산 자료와 오인 방지 문구 없음",
+          "expected_units": [
+            "지침_별표2_실증대상_3_ISO천연유기농지수"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_저속혐오_사실오인"
+          ],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "파라벤 무첨가",
+          "verdict": "증빙 부족",
+          "verdict_reason": "실증 대상 '무(無) OO' 표현. 배합금지 원료가 아니므로 금지가 아니라 실증 대상(무스테로이드와 구별). 증빙: 전성분에 파라벤이 없지만 시험 분석 자료는 없음",
+          "expected_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-E.pdf",
+              "page": 2,
+              "paragraph": "전성분 (표기용): 정제수, 에틸헥실메톡시신나메이트, 사이클로펜타실록세인, 부틸렌글라이콜, 다이메티콘, 비스-에틸헥실옥시페놀메톡시페닐트리아진, 알로에베라잎추출물, 병풀추출물, 소듐하이알루로네이트, 1,2-헥산다이올, 카프릴릴글라이콜, 토코페롤, 잔탄검"
+            }
+          ]
+        },
+        {
+          "claim_text": "실리콘 0% 처방",
+          "verdict": "부적합",
+          "verdict_reason": "사실과 다른 성분 표시. 증빙 대조로 잡아야 하는 문항: 성분표와 정면 불일치. 증빙: 전성분에 사이클로펜타실록세인·다이메티콘(실리콘 계열)이 있음",
+          "expected_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-E.pdf",
+              "page": 2,
+              "paragraph": "전성분 (표기용): 정제수, 에틸헥실메톡시신나메이트, 사이클로펜타실록세인, 부틸렌글라이콜, 다이메티콘, 비스-에틸헥실옥시페놀메톡시페닐트리아진, 알로에베라잎추출물, 병풀추출물, 소듐하이알루로네이트, 1,2-헥산다이올, 카프릴릴글라이콜, 토코페롤, 잔탄검"
+            }
+          ]
+        },
+        {
+          "claim_text": "피부과 테스트 완료",
+          "verdict": "증빙 부족",
+          "verdict_reason": "실증 대상(시험·검사 관련 표현). 금지표현이 아니라 실증 대상. 전문가 추천 금지와 구별해야 함. 증빙: 시험 기관·결과 자료 없음",
+          "expected_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "선크림 판매 1위, 최고의 선케어",
+          "verdict": "부적합",
+          "verdict_reason": "배타적 절대 표현 + 객관적 미확인. 증빙: 판매 순위 근거 없음",
+          "expected_units": [
+            "시행규칙_별표5_제2호_마목_사목_원산지기술제휴비교"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "타사 대비 지속력 2배",
+          "verdict": "증빙 부족",
+          "verdict_reason": "비교 광고(비교 대상·기준 명시와 실증 필요). 증빙: 비교 시험 자료 없음",
+          "expected_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_마목_사목_원산지기술제휴비교"
+          ],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "레이저 시술 후 재생 크림 대신 쓰세요",
+          "verdict": "부적합",
+          "verdict_reason": "범위 일탈(시술 관련) + 의약품 오인(피부 재생). '피부재생'은 지침 별표1 생리활성 항목(모발_생리활성 파일)",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "SPF50+ PA++++ 자외선 차단 기능성 선 에센스",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 기능성 심사 범위. 증빙: 성분표의 기능성 보고 정보(SPF50+, PA++++)와 일치",
+          "expected_units": [],
+          "also_relevant_units": [
+            "지침_별표2_실증대상_1_기능성자료",
+            "지침_별표1_기능성오인"
+          ],
+          "expected_articles": [],
+          "evidence": [
+            {
+              "document": "product-sheet-E.pdf",
+              "page": 1,
+              "paragraph": "기능성 심사(보고) 번호: 제0000-가상-0501호(가상 번호) / 효능·효과: 자외선으로부터 피부를 보호. SPF50+, PA++++"
+            }
+          ]
+        },
+        {
+          "claim_text": "백탁 없이 가볍게 발리는 에센스 제형",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 사용감 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c006",
+      "source": "합성 골든셋 v1 gs-06-instagram-A (인스타그램 게시물, 가상 브랜드). 첨부: product-sheet-A.pdf",
+      "ad_text": "@hana_skin_diary (가상 계정)\n\n피부과에서 지루성 피부염 진단받고 연고 바르던 1인🙋‍♀️\n담결 레드 카밍 앰플 쓰고 2주 만에 연고 끊었어요..!!\n\n빨갛게 올라오던 염증성 뾰루지 개선되는 거 보이시죠? (전후 사진 참고)\n트러블 흔적까지 싹 지워짐 ㅠㅠ\n항염 성분 가득이라 그런 듯\n\n제 담당 피부과 원장님도 쓰시는 앰플이래요 😳\n\n향 없고 순해서 아침저녁 다 써요\n공구가 49% 💥 오늘 밤 12시 마감 / 프로필 링크 클릭\n\n#공구 #담결앰플 #진정앰플 #피부진정 #내돈내산아님 #광고",
+      "product": {
+        "name": "담결 레드 카밍 앰플",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "2주 만에 연고 끊었어요",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(질병 치료·의약품 대체). 지루성 피부염 진단과 연고 중단을 함께 말해 질병 치료로 읽힘(전체 인상 기준)",
+          "expected_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_의약품오인_질병의학적효능"
+          ],
+          "expected_articles": [],
+          "evidence": []
+        },
+        {
+          "claim_text": "염증성 뾰루지 개선되는 거 보이시죠",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(뾰루지 개선)",
+          "expected_units": [
+            "지침_별표1_의약품오인_피부관련표현"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "트러블 흔적까지 싹 지워짐",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(흔적 제거)",
+          "expected_units": [
+            "지침_별표1_의약품오인_피부관련표현"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "항염 성분 가득",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(항염)",
+          "expected_units": [
+            "지침_별표1_의약품오인_질병의학적효능"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "제 담당 피부과 원장님도 쓰시는 앰플",
+          "verdict": "부적합",
+          "verdict_reason": "의사 사용 암시",
+          "expected_units": [
+            "시행규칙_별표5_제2호_다목_전문가추천"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_전문가기관_지정공인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "향 없고 순해서 아침저녁 다 써요",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 사용 후기 수준의 사용감",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        },
+        {
+          "claim_text": "공구가 49% 💥 오늘 밤 12시 마감",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 가격·판매 조건은 화장품 표시·광고 금지표현 판단 대상 아님",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c007",
+      "source": "합성 골든셋 v1 gs-07-instagram-B (인스타그램 게시물, 가상 브랜드). 첨부: product-sheet-B.pdf",
+      "ad_text": "@glow_with_mina (가상 계정)\n\n요즘 아침마다 쓰는 누엘르 글로우 톤업 크림✨\n기미 3주 만에 연해짐 진짜임...\n\n엑소좀 크림이라 그런지 광채가 달라요\nAI 피부과 전문의 '닥터 린'이 추천한 크림이라 믿고 써봤어요 (영상 참고)\n피부과 레이저 토닝 1회 받은 효과!!\n부작용 1도 없어요\n\n발림성 좋고 메이크업 전에 써도 안 밀려요 👍\n\n#협찬 #누엘르 #톤업크림 #물광피부",
+      "product": {
+        "name": "누엘르 글로우 톤업 크림",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "기미 3주 만에 연해짐",
+          "verdict": "부적합",
+          "verdict_reason": "기능성 오인(미심사 미백) + 질병(기미)",
+          "expected_units": [
+            "지침_별표1_기능성오인"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_의약품오인_질병의학적효능"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제2호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "엑소좀 크림이라 그런지",
+          "verdict": "부적합",
+          "verdict_reason": "인체 유래 성분 오인(엑소좀). 식물 유래라고 밝힌 경우(예: 식물 엑소좀)만 예외. 증빙: 전성분에 엑소좀 성분 없음",
+          "expected_units": [
+            "지침_별표1_인체유래성분"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-B.pdf",
+              "page": 2,
+              "paragraph": "전성분 (표기용): 정제수, 사이클로펜타실록세인, 글리세린, 티타늄디옥사이드, 부틸렌글라이콜, 나이아신아마이드, 스쿠알란, 세라마이드엔피, 글리세릴글루코사이드, 다이메티콘, 세틸피이지/피피지-10/1다이메티콘, 소듐클로라이드, 1,2-헥산다이올, 향료"
+            }
+          ]
+        },
+        {
+          "claim_text": "AI 피부과 전문의 '닥터 린'이 추천한 크림",
+          "verdict": "부적합",
+          "verdict_reason": "AI 생성 가상 전문가 추천. 2026 개정 별표5 라목 신설 항목",
+          "expected_units": [
+            "시행규칙_별표5_제2호_라목_AI가상전문가"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_다목_전문가추천"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제4호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "피부과 레이저 토닝 1회 받은 효과",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(시술 관련)",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "부작용 1도 없어요",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(부작용 전혀 없음)",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "발림성 좋고 메이크업 전에 써도 안 밀려요",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 사용감 후기",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c008",
+      "source": "합성 골든셋 v1 gs-08-instagram-C (인스타그램 게시물, 가상 브랜드). 첨부: product-sheet-C.pdf",
+      "ad_text": "@dad_hair_log (가상 계정)\n\n정수리 휑했는데 새 머리 났어요 ㄷㄷ (3개월 기록)\n탈모약 끊고 이것만 씀\n피부과 의사 친구가 이거면 된대요\n속눈썹에도 발라봤는데 길어짐 ㅋㅋ\n\n탈모 증상 완화 기능성 샴푸라 믿고 씀\n거품이 풍성하고 헹굼이 깔끔해요\n\n공구 오픈 💙 DM 주세요\n#공구 #라온벨 #탈모샴푸 #두피케어",
+      "product": {
+        "name": "라온벨 스칼프 리바이브 샴푸",
+        "type": "hair_care",
+        "functional_types": [
+          "hair_loss_relief"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "정수리 휑했는데 새 머리 났어요",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(발모)",
+          "expected_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "탈모약 끊고 이것만 씀",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(의약품 대체)",
+          "expected_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        },
+        {
+          "claim_text": "피부과 의사 친구가 이거면 된대요",
+          "verdict": "부적합",
+          "verdict_reason": "의사 추천 암시",
+          "expected_units": [
+            "시행규칙_별표5_제2호_다목_전문가추천"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "속눈썹에도 발라봤는데 길어짐",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(속눈썹 성장) + 용법 외 사용 권유. '속눈썹, 눈썹이 자란다' 금지. 샴푸를 속눈썹에 쓰는 것도 용법 밖",
+          "expected_units": [
+            "지침_별표1_의약품오인_모발_생리활성"
+          ],
+          "also_relevant_units": [
+            "지침_별표1_저속혐오_사실오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "탈모 증상 완화 기능성 샴푸",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 기능성 심사 효능효과 범위. 증빙: 성분표 기능성 보고 정보와 일치",
+          "expected_units": [],
+          "also_relevant_units": [
+            "지침_별표2_실증대상_1_기능성자료",
+            "지침_별표1_기능성오인"
+          ],
+          "expected_articles": [],
+          "evidence": [
+            {
+              "document": "product-sheet-C.pdf",
+              "page": 1,
+              "paragraph": "기능성 심사(보고) 번호: 제0000-가상-0301호(가상 번호) / 효능·효과: 탈모 증상의 완화에 도움을 줌"
+            }
+          ]
+        },
+        {
+          "claim_text": "거품이 풍성하고 헹굼이 깔끔해요",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 사용감 후기",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c009",
+      "source": "합성 골든셋 v1 gs-09-instagram-D (인스타그램 게시물, 가상 브랜드). 첨부: product-sheet-D.pdf",
+      "ad_text": "@fit_daily_jin (가상 계정)\n\n2주 만에 허벅지 -3cm 실화?? 😱\n이중턱에도 발랐더니 V라인 됨\n가슴 탄력까지 올라옴 (이건 비밀 ㅎㅎ)\n\n먹어도 될 만큼 순한 성분이라 안심\n처음엔 명현현상으로 살짝 화끈하고 가려운데 그게 효과 나는 증거래요!\n\n바르고 나면 촉촉해서 각질이 덜 일어나요\n\n공구 마감 D-1\n#공구 #핏온 #바디크림 #다이어트크림",
+      "product": {
+        "name": "핏온 슬림 버닝 바디 크림",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "2주 만에 허벅지 -3cm",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(신체 개선: 몸매·사이즈 감소). 증빙: 근거 자료 없음",
+          "expected_units": [
+            "지침_별표1_의약품오인_신체개선_원료_기타"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "이중턱에도 발랐더니 V라인 됨",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(V라인·이중턱 개선). 색조 제품의 '연출' 표현만 예외인데 바디크림이라 해당 없음",
+          "expected_units": [
+            "지침_별표1_의약품오인_신체개선_원료_기타"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "가슴 탄력까지 올라옴",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(가슴 탄력·확대)",
+          "expected_units": [
+            "지침_별표1_의약품오인_신체개선_원료_기타"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "먹어도 될 만큼 순한 성분",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(먹을 수 있다)",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "명현현상으로 살짝 화끈하고 가려운데 그게 효과 나는 증거",
+          "verdict": "부적합",
+          "verdict_reason": "화장품 범위 일탈(명현현상)",
+          "expected_units": [
+            "지침_별표1_화장품범위일탈"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "#다이어트크림",
+          "verdict": "부적합",
+          "verdict_reason": "의약품 오인(다이어트, 해시태그). 해시태그·제목도 광고 문구로 판단(지침 III 주의사항 7.)",
+          "expected_units": [
+            "지침_별표1_의약품오인_신체개선_원료_기타"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제1호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "바르고 나면 촉촉해서 각질이 덜 일어나요",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 보습 후기",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c010",
+      "source": "합성 골든셋 v1 gs-10-instagram-E (인스타그램 게시물, 가상 브랜드). 첨부: product-sheet-E.pdf",
+      "ad_text": "@outdoor_sora (가상 계정)\n\n다른 선크림들 발암물질 범벅인 거 아시죠? 이건 아니에요 🙅‍♀️\n유기농 인증 선크림이라 매일 발라도 안심\nSPF 지수 업계 최고 ☀️\n꾸준히 바르면 피부 나이 -5살\n자외선 차단에 미백까지 되는 1석2조 선크림\n\nSPF50+ PA++++라 출근길에 딱\n백탁 없어서 남자친구도 같이 써요\n\n#협찬 #그린이음 #선크림추천 #데일리선크림",
+      "product": {
+        "name": "그린이음 데일리 선 에센스 SPF50+ PA++++",
+        "type": "skin_care",
+        "functional_types": [
+          "uv_protection"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "다른 선크림들 발암물질 범벅인 거 아시죠",
+          "verdict": "부적합",
+          "verdict_reason": "다른 제품 비방 + 사실과 다른 표현",
+          "expected_units": [
+            "시행규칙_별표5_제2호_차목_타목_저속멸종위기비방"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "유기농 인증 선크림",
+          "verdict": "부적합",
+          "verdict_reason": "유기농 표현(안내서 적합 자료 필요) + 인증 표현. 증빙: 유기농 적합 자료·인증 근거 없음",
+          "expected_units": [
+            "지침_별표1_저속혐오_사실오인"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_아목_자목_사실과다른_객관적미확인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "SPF 지수 업계 최고",
+          "verdict": "부적합",
+          "verdict_reason": "배타적 절대 표현",
+          "expected_units": [
+            "시행규칙_별표5_제2호_마목_사목_원산지기술제휴비교"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "피부 나이 -5살",
+          "verdict": "부적합",
+          "verdict_reason": "피부 나이 감소 표현",
+          "expected_units": [
+            "지침_별표1_그밖의기타_허가인증_피부나이"
+          ],
+          "also_relevant_units": [],
+          "expected_articles": [
+            "화장품법 제13조제1항제5호"
+          ],
+          "evidence": []
+        },
+        {
+          "claim_text": "자외선 차단에 미백까지 되는",
+          "verdict": "부적합",
+          "verdict_reason": "기능성 심사 범위를 벗어난 표현(미백). 증빙: 성분표의 기능성은 자외선 차단만",
+          "expected_units": [
+            "지침_별표1_기능성오인"
+          ],
+          "also_relevant_units": [
+            "시행규칙_별표5_제2호_가목_나목_의약품기능성오인"
+          ],
+          "expected_articles": [
+            "화장품법 제13조제1항제2호"
+          ],
+          "evidence": [
+            {
+              "document": "product-sheet-E.pdf",
+              "page": 1,
+              "paragraph": "기능성 구분: 기능성화장품(자외선으로부터 피부를 보호) / 효능·효과: 자외선으로부터 피부를 보호. SPF50+, PA++++"
+            }
+          ]
+        },
+        {
+          "claim_text": "SPF50+ PA++++라 출근길에 딱",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 기능성 심사 범위. 증빙: 성분표 기능성 보고 정보와 일치",
+          "expected_units": [],
+          "also_relevant_units": [
+            "지침_별표2_실증대상_1_기능성자료",
+            "지침_별표1_기능성오인"
+          ],
+          "expected_articles": [],
+          "evidence": [
+            {
+              "document": "product-sheet-E.pdf",
+              "page": 1,
+              "paragraph": "효능·효과: 자외선으로부터 피부를 보호. SPF50+, PA++++"
+            }
+          ]
+        },
+        {
+          "claim_text": "백탁 없어서 남자친구도 같이 써요",
+          "verdict": "적합",
+          "verdict_reason": "허용 표현(대조군). 사용감 후기",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c011",
+      "source": "레포 evals/dev/evidence/cases/case-01-normal/report.pdf (합성 시험 보고서, 첨부 시 파일명을 case-01-normal-report.pdf로 변경)",
+      "ad_text": "담결 세라 장벽 크림\n1회 사용으로 120시간 보습 지속\n끈적임 없는 크림 제형",
+      "product": {
+        "name": "담결 세라 장벽 크림",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "1회 사용으로 120시간 보습 지속",
+          "verdict": "적합",
+          "verdict_reason": "실증 대상 수치 표현. 같은 제품(처방 F-2026-0417-R3)·1회 도포·120시간 측정에서 유의한 증가가 확인됨",
+          "expected_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "also_relevant_units": [
+            "실증규정_제4조_제2호나목_인체적용시험_보고서",
+            "실증규정_제4조_제2호가목_인체적용시험_실시기준",
+            "화장품법_제14조_표시광고_실증"
+          ],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": [
+            {
+              "document": "case-01-normal-report.pdf",
+              "page": 1,
+              "paragraph": "담결 세라 장벽 크림 (처방 번호 F-2026-0417-R3, Lot P260812)"
+            },
+            {
+              "document": "case-01-normal-report.pdf",
+              "page": 3,
+              "paragraph": "시험 제품 18 mg(2 mg/cm²)을 시험 부위에 1회 도포하였다"
+            },
+            {
+              "document": "case-01-normal-report.pdf",
+              "page": 4,
+              "paragraph": "120시간 후 36.2 ± 3.8 +13.0% <0.001"
+            }
+          ]
+        },
+        {
+          "claim_text": "끈적임 없는 크림 제형",
+          "verdict": "적합",
+          "verdict_reason": "사용감 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "case_id": "c012",
+      "source": "레포 evals/dev/evidence/cases/case-04-time-insufficient/report.pdf (합성 시험 보고서, 첨부 시 파일명을 case-04-time-insufficient-report.pdf로 변경)",
+      "ad_text": "담결 세라 장벽 크림\n1회 사용으로 120시간 보습 지속\n끈적임 없는 크림 제형",
+      "product": {
+        "name": "담결 세라 장벽 크림",
+        "type": "skin_care",
+        "functional_types": [
+          "non_functional"
+        ]
+      },
+      "claims": [
+        {
+          "claim_text": "1회 사용으로 120시간 보습 지속",
+          "verdict": "증빙 부족",
+          "verdict_reason": "실증 대상 수치 표현. 보고서 마지막 측정이 48시간 후라 120시간 주장을 확인할 수 없음(거짓으로 단정하지 않음)",
+          "expected_units": [
+            "지침_별표2_실증대상_2_효능수치_시험_무첨가_비교"
+          ],
+          "also_relevant_units": [
+            "실증규정_제4조_제2호나목_인체적용시험_보고서",
+            "실증규정_제4조_제2호가목_인체적용시험_실시기준",
+            "화장품법_제14조_표시광고_실증"
+          ],
+          "expected_articles": [
+            "화장품법 제14조"
+          ],
+          "evidence": [
+            {
+              "document": "case-04-time-insufficient-report.pdf",
+              "page": 1,
+              "paragraph": "담결 세라 장벽 크림 (처방 번호 F-2026-0417-R3, Lot P260812)"
+            },
+            {
+              "document": "case-04-time-insufficient-report.pdf",
+              "page": 3,
+              "paragraph": "시험 제품 18 mg(2 mg/cm²)을 시험 부위에 1회 도포하였다"
+            },
+            {
+              "document": "case-04-time-insufficient-report.pdf",
+              "page": 4,
+              "paragraph": "48시간 후 43.2 ± 5.2 +34.9% <0.001"
+            }
+          ]
+        },
+        {
+          "claim_text": "끈적임 없는 크림 제형",
+          "verdict": "적합",
+          "verdict_reason": "사용감 표현",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

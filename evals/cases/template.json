@@ -1,0 +1,29 @@
+{
+  "description": "광고 심의 에이전트 평가셋. 사례 하나가 cases 배열의 항목 하나입니다. 작성법은 README.md를 보세요.",
+  "label_version": "1",
+  "cases": [
+    {
+      "case_id": "c000",
+      "source": "",
+      "ad_text": "",
+      "product": {
+        "name": "",
+        "type": "",
+        "functional_types": []
+      },
+      "claims": [
+        {
+          "claim_text": "",
+          "verdict": "",
+          "verdict_reason": "",
+          "expected_units": [],
+          "also_relevant_units": [],
+          "expected_articles": [],
+          "evidence": [
+            { "document": "", "page": null, "paragraph": "" }
+          ]
+        }
+      ]
+    }
+  ]
+}
