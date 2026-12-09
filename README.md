@@ -12,16 +12,22 @@
 
 | 도구 | 입력 | 출력 |
 | --- | --- | --- |
-| `search_regulations` | `claim_text`(1~300자), `product`, `kinds`(선택), `top_k`(선택, 1~5, 기본 3) | `{ product, corpus_version, claims: [1개] }` |
+| `search_regulations` | `claim_text`(1~300자), `product`, `kinds`(선택), `top_k`(선택, 1~5, 기본 3), `include_details`(선택, 평가용) | `{ product, corpus_version, claims: [1개] }` |
 | `search_regulations_batch` | `claim_texts`(1개 이상, 상한 없음), 나머지는 위와 같음 | `{ product, corpus_version, claims: [입력 순서대로] }` |
 | `get_regulation` | `id`(`r012` 또는 `r012-p2`) | 조항 원문 전체와 출처 |
 | `echo` | `text` | 연결 확인용 |
 
-두 검색 도구는 **같은 검색과 같은 출력 형식**을 씁니다. 주장마다 다음을 돌려줍니다.
-- `status`: `ok`, `no_results`, `error`
-- `mode`: `hybrid`(의미+키워드), `keyword_only`
-- 결과마다 규정 원문 발췌(최대 400자), 자료명·조항·출처·적용 시점, `legal_basis`(위반 시 적용될 수 있는 법 조항 → 시행규칙 별표 5 목 → 별표 7 처분 기준 → 제37조 벌칙)
-- `limitations`: 적용 시점 주의(지침은 개정일 기준, 실증 고시는 시행 전, 처분 사례 조문은 처분 당시 번호)
+두 검색 도구는 **같은 검색과 같은 출력 형식**을 씁니다.
+
+**텍스트(`content`, 에이전트가 읽는 부분)**: 에이전트 빌더는 긴 도구 응답을 자릅니다(Be My Agent 기본 약 6,000자, 하네스 설정 시 `tool_result_max_chars`). 그래서 짧게 만들되 모든 주장을 담습니다.
+- 주장마다 `[번호] 문구 — 결과 수`, 결과마다 `번호 조각id 자료종류 · 조항 · 근거 A`
+- 발췌는 조항 전체가 아니라 **문구와 겹치는 항목만**(같은 줄의 제목·비고 포함, 최대 220자). 겹치는 항목이 없는 조항은 발췌 없이 조항 이름과 근거만 적습니다. 앞 주장에서 나온 조항은 `발췌는 1-2 참고`로 가리킵니다.
+- `legal_basis`(위반 시 적용될 수 있는 법 조항 → 시행규칙 별표 5 목 → 별표 7 처분 기준 → 제37조 벌칙)는 **주장보다 앞에** 한 번만 적고 `A`, `B`… 문자로 가리킵니다.
+- 적용 시점 주의(지침은 개정일 기준, 실증 고시는 시행 전, 처분 사례 조문은 처분 당시 번호)도 `※` 번호로 앞에 한 번 적습니다. 그래서 빌더가 텍스트를 잘라도 끝쪽 주장만 빠지고, 이미 나온 문자·※는 뜻을 잃지 않습니다. 빠진 주장은 다시 검색하면 됩니다.
+- 그래도 상한(`MCP_TEXT_LIMIT`, 기본 18,000자)을 넘으면 발췌 축소 → 발췌 생략 → 반복 조항 한 줄 → 주장당 1위만, 순서로 줄이고 그 사실을 적습니다. 주장은 빠지지 않습니다.
+- 문구 10개·결과 3건 기준 약 8,000~9,000자입니다.
+
+**구조화(`structuredContent`)**: 기본은 주장마다 `claim_text`, `status`(`ok`·`no_results`·`error`), `mode`(`hybrid`·`keyword_only`), `results[{chunk_id, kind}]`, `errors`만 담습니다. `include_details: true`를 주면 결과마다 발췌(최대 400자)·자료명·조항·출처·적용 시점·`legal_basis`·`matched_by`·`vector_score`와 `limitations`까지 모두 담습니다. 평가 스크립트(`npm run eval`, `scripts/eval-cases.mjs`)가 이 옵션을 씁니다.
 
 결과는 근거일 뿐 위반 판정이 아닙니다. 판정은 A2 에이전트가 광고 맥락을 보고 합니다. 필드 설명과 예시는 [`src/regulation/README.md`](src/regulation/README.md)에 있습니다.
 
@@ -87,6 +93,7 @@ npm run dev:semantic   # staging 설정으로 실행. Workers AI를 쓰므로 `n
 | `MCP_AUTH_MODE` | 아니오 | `platform`(소문자 정확히)이면 플랫폼 게이트웨이가 인증한다고 보고 서버 자체의 Bearer 키·Origin 검사를 건너뜁니다. 게이트웨이를 거치지 않고 컨테이너에 직접 닿을 수 있는 환경에서는 쓰지 마세요. 다른 값이거나 없으면 키 검사를 유지합니다 |
 | `CLOUDFLARE_ACCOUNT_ID` | 의미 검색 시 | Cloudflare 계정 id(32자) |
 | `CLOUDFLARE_AI_API_TOKEN` | 의미 검색 시 | **시크릿**으로 넣습니다. Workers AI **Read와 Edit** 권한 토큰(Cloudflare 콘솔의 "Workers AI API Token" 템플릿). 두 값이 있으면 Workers AI REST API로 bge-m3 의미 검색을 하고, 없거나 형식이 틀리거나 호출이 실패하면 키워드 검색만 합니다(`mode: keyword_only`). 이 경우에도 서버는 정상으로 뜹니다 |
+| `MCP_TEXT_LIMIT` | 아니오 | 검색 결과 텍스트 상한(기본 18,000자, 1,000~1,000,000). 하네스 없이 도구 응답을 약 6,000자로 자르는 빌더라면 `5800` 정도로 낮춥니다. 잘못된 값이면 기본값을 씁니다. Cloudflare Worker는 `wrangler.jsonc`의 `vars`로 넣습니다 |
 | `MCP_PORT` | 아니오 | 기본 8000. `PORT`보다 우선해서, 플랫폼이 `PORT=8080`을 넣어도 8000을 유지합니다 |
 
 - 컨테이너는 `0.0.0.0:$MCP_PORT`(기본 8000)에서 `POST /mcp`와 `GET /health`를 엽니다. 시작 로그에 `auth`(`platform_gateway` / `bearer_key` / `missing_key_requests_rejected`)와 `semantic` 상태가 찍히며 비밀값은 남기지 않습니다.
@@ -167,7 +174,7 @@ MCP_URL=https://<worker 주소>/mcp npm run eval     # --top-k 8, --json 옵션 
 | `src/regulation/semantic.ts` | bge-m3 임베딩, 코퍼스·질의 캐시, 코사인 점수 |
 | `src/regulation/keyword.ts` | BM25 키워드 검색 |
 | `src/regulation/search.ts` | 주장 하나의 결합(RRF) 검색, 필터, `get_regulation` |
-| `src/regulation/claims.ts` | 두 검색 도구의 공통 입출력(주장 개수·응답 길이 제한 없음) |
+| `src/regulation/claims.ts` | 두 검색 도구의 공통 입출력. 주장 개수 상한 없음, 텍스트는 문구 관련 발췌·근거 문자 인용으로 압축(18,000자 이내) |
 | `src/shared/contracts/` | 제품 코드·검증 규칙, 검색 요청·응답 예시 |
 | `src/regulation/corpus.generated.ts` | `npm run corpus:build`로 자동 생성 |
 | `scripts/` | 코퍼스 생성·검사, 품질 측정 |

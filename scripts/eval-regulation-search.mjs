@@ -48,7 +48,7 @@ const product = { name: '평가용 제품', type: 'skin_care', functional_types:
 
 const rows = [];
 for (const [i, item] of golden.queries.entries()) {
-  const message = await rpc(i + 1, 'tools/call', { name: 'search_regulations', arguments: { claim_text: item.query, product, top_k: Math.min(topK, 5) } });
+  const message = await rpc(i + 1, 'tools/call', { name: 'search_regulations', arguments: { claim_text: item.query, product, top_k: Math.min(topK, 5), include_details: true } });
   const outcome = message.result?.structuredContent;
   if (!outcome) throw new Error(`${item.id}: ${JSON.stringify(message.error ?? message.result)}`);
   if (outcome.corpus_version !== localVersion) throw new Error(`배포 코퍼스(${outcome.corpus_version})와 로컬 코퍼스(${localVersion})가 다릅니다.`);

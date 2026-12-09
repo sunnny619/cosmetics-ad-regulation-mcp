@@ -22,6 +22,8 @@ const searchOptions = {
   kinds: z.array(z.enum(REGULATION_KINDS)).min(1).max(REGULATION_KINDS.length).optional()
     .describe('자료 종류 제한: law(화장품법), enforcement_rule(시행규칙), substantiation_rule(실증 규정), guideline(관리 지침), case(처분 사례)'),
   top_k: z.number().int().min(1).max(MAX_TOP_K).optional().describe(`주장당 결과 수. 기본 ${DEFAULT_TOP_K}, 최대 ${MAX_TOP_K}`),
+  include_details: z.boolean().optional()
+    .describe('평가·점검용. true면 구조화 결과에 발췌문·근거 조문·점수를 모두 담습니다. 에이전트 검토에는 쓰지 않습니다(응답이 길어져 잘릴 수 있음).'),
 };
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
@@ -33,12 +35,14 @@ const regulationSearchOutput = z.object({
     claim_text: z.string(),
     status: z.enum(['ok', 'no_results', 'error']),
     mode: z.enum(['hybrid', 'keyword_only']).nullable(),
+    // Compact by default: chunk_id and kind. include_details adds the remaining fields.
     results: z.array(z.object({
-      chunk_id: z.string(), kind: z.enum(REGULATION_KINDS), text: z.string().max(400), source_title: z.string(), section: z.string(),
-      source_url: z.string().nullable(), effective_from: isoDate, effective_to: isoDate,
-      legal_basis: z.array(z.string()), matched_by: z.array(z.enum(['vector', 'keyword'])), vector_score: z.number().nullable(),
+      chunk_id: z.string(), kind: z.enum(REGULATION_KINDS), text: z.string().max(400).optional(), source_title: z.string().optional(),
+      section: z.string().optional(), source_url: z.string().nullable().optional(), effective_from: isoDate.optional(),
+      effective_to: isoDate.optional(), legal_basis: z.array(z.string()).optional(),
+      matched_by: z.array(z.enum(['vector', 'keyword'])).optional(), vector_score: z.number().nullable().optional(),
     }).strict()),
-    limitations: z.array(z.string()),
+    limitations: z.array(z.string()).optional(),
     errors: z.array(z.object({ code: z.string(), message: z.string() }).strict()),
   }).strict()),
 }).strict();
@@ -52,18 +56,21 @@ const documentOutput = z.object({
 
 const SEARCH_DESCRIPTION = [
   '광고 문구가 어긋날 수 있는 규정을 화장품법·시행규칙(별표 5·7)·표시광고 실증 규정·표시광고 관리 지침(별표 1·2)·행정처분 사례에서',
-  '의미 검색(bge-m3)과 키워드 검색으로 찾습니다. 주장마다 관련 조항 발췌(최대 400자), 자료명·조항·출처·적용 시점,',
-  '위반 시 적용될 수 있는 조문(legal_basis)을 돌려줍니다. product는 판단용으로 그대로 돌려주며 검색 순위에는 쓰지 않습니다.',
+  '의미 검색(bge-m3)과 키워드 검색으로 찾습니다. 주장마다 관련 조항과 그중 문구에 해당하는 부분의 발췌, 자료 종류·조항,',
+  '위반 시 적용될 수 있는 조문(끝에 한 번 나열하고 문자로 가리킴)을 돌려줍니다. 앞 주장에서 나온 조항은 발췌 대신 그 번호를 가리킵니다. product는 검색 순위에 쓰지 않습니다.',
   '주장별 status: ok(결과 있음), no_results(검색은 됐으나 결과 없음), error(그 주장만 검색 실패). mode가 keyword_only면 의미 검색 없이 찾은 결과입니다.',
   '찾지 못하면 규정 용어로 바꿔 다시 검색합니다. 결과는 근거이며 위반 판정이 아닙니다. 원문 전체는 get_regulation(chunk_id).',
 ].join(' ');
 
-function createServer(bindings: SearchBindings): McpServer {
+/** Search bindings plus the text limit for search results (MCP_TEXT_LIMIT). */
+export type ServerBindings = SearchBindings & { textLimit?: number };
+
+function createServer(bindings: ServerBindings): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
 
-  const run = async (input: RegulationSearchInput) => {
-    const { text, outcome } = formatClaims(await searchClaims(input, bindings));
-    return { content: [{ type: 'text' as const, text }], structuredContent: { ...outcome } };
+  const run = async ({ include_details, ...input }: RegulationSearchInput & { include_details?: boolean }) => {
+    const { text, structured } = formatClaims(await searchClaims(input, bindings), { details: include_details, limit: bindings.textLimit });
+    return { content: [{ type: 'text' as const, text }], structuredContent: { ...structured } };
   };
 
   server.registerTool('search_regulations', {
@@ -72,7 +79,7 @@ function createServer(bindings: SearchBindings): McpServer {
     inputSchema: z.object({ claim_text: claimText, ...searchOptions }).strict(),
     outputSchema: regulationSearchOutput,
     annotations: READ_ONLY,
-  }, async ({ claim_text, product, kinds, top_k }) => run({ product, claim_texts: [claim_text], kinds, top_k }));
+  }, async ({ claim_text, product, kinds, top_k, include_details }) => run({ product, claim_texts: [claim_text], kinds, top_k, include_details }));
 
   server.registerTool('search_regulations_batch', {
     title: '화장품 광고 규정 검색 (주장 여러 개)',
@@ -80,7 +87,7 @@ function createServer(bindings: SearchBindings): McpServer {
     inputSchema: z.object({ claim_texts: z.array(claimText).min(1), ...searchOptions }).strict(),
     outputSchema: regulationSearchOutput,
     annotations: READ_ONLY,
-  }, async ({ claim_texts, product, kinds, top_k }) => run({ product, claim_texts, kinds, top_k }));
+  }, async ({ claim_texts, product, kinds, top_k, include_details }) => run({ product, claim_texts, kinds, top_k, include_details }));
 
   server.registerTool('get_regulation', {
     title: '규정 조항 원문 조회',
@@ -131,7 +138,7 @@ export interface AuthOptions {
 }
 
 export async function handleMcpRequest(
-  request: Request, apiKey: string | undefined, bindings: SearchBindings = {}, auth: AuthOptions = {},
+  request: Request, apiKey: string | undefined, bindings: ServerBindings = {}, auth: AuthOptions = {},
 ): Promise<Response> {
   if (!auth.gatewayAuth) {
     // Server-to-server clients send no Origin. Browser origins must match this endpoint exactly.

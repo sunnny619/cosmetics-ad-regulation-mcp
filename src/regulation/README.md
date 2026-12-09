@@ -40,10 +40,13 @@
 | `product` | 필수. `name`, `type`(`PRODUCT_TYPES`), `functional_types`(`FUNCTIONAL_TYPES` 1개 이상, 중복 불가, `non_functional`은 단독) | 같음 |
 | `kinds` | 선택. `law`·`enforcement_rule`·`substantiation_rule`·`guideline`·`case` | 같음(모든 주장에 적용) |
 | `top_k` | 선택. 주장당 1~5, 기본 3 | 같음 |
+| `include_details` | 선택. `true`면 구조화 출력에 아래 전체 필드를 담음(평가·점검용). 에이전트는 쓰지 않음 | 같음 |
 
 공백만 있는 주장과 정의되지 않은 필드는 거부합니다. `product`는 검색 순위에 쓰지 않고 그대로 돌려줍니다. 제품 유형·기능성에 따른 판정은 에이전트가 합니다.
 
 ### 출력 (`structuredContent`)
+
+기본 출력은 주장마다 `claim_text`, `status`, `mode`, `results[{chunk_id, kind}]`, `errors`만 담습니다. 아래는 `include_details: true`일 때의 전체 형식입니다.
 
 ```json
 {
@@ -94,7 +97,7 @@
 1. Workers AI가 있으면 주장을 **50개씩 한 번의 `AI.run`**으로 임베딩해 질의 캐시에 넣고(캐시에 있는 문구는 뺌), 그 50개를 검색한 뒤 다음 50개로 넘어갑니다. 주장이 많아도 모델의 한 번 입력 한도를 넘지 않습니다.
 2. 일괄 임베딩이 실패하면 주장마다 다시 시도하지 않고 모두 키워드로 검색합니다.
 3. 주장 하나가 예외로 실패해도 나머지는 계속합니다.
-4. 응답 길이는 제한하지 않습니다. 모든 주장과 결과를 그대로 돌려주고, `content[0].text`와 `structuredContent`는 같은 내용입니다. 텍스트에서는 같은 주의를 `※n`, 같은 근거 조문을 `n-m과 같음`으로 한 번만 적습니다. 주장이 많으면 응답이 길어지므로, 호출하는 쪽에 길이 제한이 있으면 주장을 나눠 보내세요.
+4. 에이전트가 읽는 `content[0].text`는 짧게 만들되 모든 주장을 담습니다. 결과마다 조항 중 **문구와 겹치는 항목만** 발췌하고(희귀한 단어일수록 가중, 같은 줄의 제목·비고 포함, 최대 220자), 겹치는 항목이 없는 조항은 발췌를 붙이지 않습니다. 앞 주장에서 나온 조항은 `발췌는 n-m 참고`로 가리킵니다. 근거 조문과 주의(`※n`)는 **주장보다 앞에** 한 번 적고 `근거 A`처럼 문자로 가리킵니다. 그래서 텍스트가 잘려도 끝쪽 주장만 빠집니다. 상한(`MCP_TEXT_LIMIT`, 기본 18,000자)을 넘으면 발췌 120자 → 발췌 생략 → 반복 조항 한 줄 → 주장당 1위만 순서로 줄이고 그 사실을 적습니다. 문구 10개·결과 3건이 약 8,000~9,000자입니다.
 5. 주장 문구는 로그에 남기지 않습니다(`REGULATION_QUERY_EMBEDDING_FAILED`, `REGULATION_CLAIM_SEARCH_FAILED` 같은 코드만).
 
-예시(staging 실제 응답): [단건 요청](../shared/contracts/regulation-search-request.example.json) → [응답](../shared/contracts/regulation-search-response.example.json), [일괄 요청](../shared/contracts/regulation-search-batch-request.example.json) → [응답](../shared/contracts/regulation-search-batch-response.example.json)
+예시(staging 실제 응답, `include_details: true`를 쓰기 전 형식이라 구조화 출력은 상세 형식과 같고 텍스트 형식은 예전 것): [단건 요청](../shared/contracts/regulation-search-request.example.json) → [응답](../shared/contracts/regulation-search-response.example.json), [일괄 요청](../shared/contracts/regulation-search-batch-request.example.json) → [응답](../shared/contracts/regulation-search-batch-response.example.json)
