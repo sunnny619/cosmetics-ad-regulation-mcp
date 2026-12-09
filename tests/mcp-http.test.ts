@@ -107,7 +107,7 @@ describe('search_regulations tool', () => {
   it('uses semantic search when Workers AI is bound', async () => {
     const id = unit('지침_별표1_의약품오인_피부관련표현').chunkIds[0];
     const query = '흉터 자국을 없애 줘요';
-    const result = (await callTool('search_regulations', { claim_text: query, product }, { ...env, AI: fakeAi({ [query]: { [id]: 0.8 } }) as unknown as Ai })).result;
+    const result = (await callTool('search_regulations', { claim_text: query, product, include_details: true }, { ...env, AI: fakeAi({ [query]: { [id]: 0.8 } }) as unknown as Ai })).result;
     expect(result.structuredContent.claims[0].mode).toBe('hybrid');
     expect(result.structuredContent.claims[0].results[0]).toMatchObject({ chunk_id: id, vector_score: 0.8 });
     expect(result.content[0].text).toContain('의미+키워드');

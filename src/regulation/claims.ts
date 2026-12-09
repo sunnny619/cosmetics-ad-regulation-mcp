@@ -1,11 +1,13 @@
 import type { ProductInfo } from '../shared/contracts/types';
 import { CORPUS_VERSION, REGULATION_CHUNKS } from './corpus.generated';
 import { CASE_NUMBERING_NOTE, normalizeQuery, searchRegulations, type SearchBindings, type SearchOutcome } from './search';
+import { tokenize } from './keyword';
 import { EMBEDDING_BATCH, prefetchQueryEmbeddings } from './semantic';
 import type { RegulationChunk, RegulationKind } from './types';
 
 // One input/output contract for search_regulations (one claim) and search_regulations_batch (any number of claims):
-// both run the same hybrid search per claim and answer { product, corpus_version, claims[] }. Output is not truncated.
+// both run the same hybrid search per claim and answer { product, corpus_version, claims[] }. Every claim is answered;
+// the text is kept compact (see render) and structured output carries details only when asked.
 
 export const DEFAULT_TOP_K = 3;
 export const MAX_TOP_K = 5;
@@ -151,44 +153,206 @@ export async function searchClaims(
   return { product: input.product, corpus_version: CORPUS_VERSION, claims };
 }
 
-function render(outcome: RegulationSearchOutcome): string {
+// ---------------------------------------------------------------------------------------------------------------
+// Text for the model. Agent builders cut long tool results (Be My Agent keeps about 6,000 characters by default and
+// 20,000 with a harness), so the text is compact and every claim is always present:
+// - each result shows only the parts of its clause that share words with the claim (plus that line's heading),
+//   and a clause already shown for an earlier claim is referred back to instead of repeated;
+// - provisions and sanctions (legal_basis) are listed once at the end and cited by letter;
+// - if the text is still over TEXT_LIMIT, excerpts shrink and then disappear before anything else is dropped.
+// ---------------------------------------------------------------------------------------------------------------
+
+export const TEXT_LIMIT = 18_000;
+/** Tried in order until the text fits: shorter excerpts, then none, then one line per repeated clause, then top result only. */
+const LEVELS = [
+  { excerpt: 220, shortRepeats: false, maxResults: Infinity },
+  { excerpt: 120, shortRepeats: false, maxResults: Infinity },
+  { excerpt: 0, shortRepeats: false, maxResults: Infinity },
+  { excerpt: 0, shortRepeats: true, maxResults: Infinity },
+  { excerpt: 0, shortRepeats: true, maxResults: 1 },
+] as const;
+type Level = (typeof LEVELS)[number];
+const KIND_SHORT: Record<RegulationKind, string> = {
+  law: '화장품법', enforcement_rule: '시행규칙', substantiation_rule: '실증규정', guideline: '관리지침', case: '처분사례',
+};
+
+interface Item { line: number; index: number; prefix: string; text: string; tokens: Set<string> }
+
+/** Splits a clause into its lines and "· " list items; a line's text before its first item is that line's heading. */
+function items(chunk: RegulationChunk): Item[] {
+  const out: Item[] = [];
+  chunk.text.split('\n').forEach((raw, line) => {
+    const text = raw.trim();
+    if (!text || (chunk.kind === 'case' && text.startsWith('형식:'))) return;
+    const parts = text.split(/\s*(?=·\s)/).map((part) => part.trim()).filter(Boolean);
+    const prefix = parts.length > 1 && !parts[0].startsWith('·') ? parts.shift()! : '';
+    parts.forEach((part, index) => out.push({ line, index, prefix, text: part, tokens: new Set(tokenize(part)) }));
+  });
+  return out;
+}
+
+// Rare words weigh more than words found in most clauses ("제품", "표현", "피부"), so excerpts follow the claim's
+// distinctive words. Document frequency is counted once over the bundled corpus.
+let idfCache: Map<string, number> | undefined;
+function idf(token: string): number {
+  if (!idfCache) {
+    const df = new Map<string, number>();
+    for (const chunk of REGULATION_CHUNKS) for (const t of new Set(tokenize(chunk.text))) df.set(t, (df.get(t) ?? 0) + 1);
+    idfCache = new Map([...df].map(([t, n]) => [t, Math.log(REGULATION_CHUNKS.length / n)]));
+  }
+  return idfCache.get(token) ?? Math.log(REGULATION_CHUNKS.length);
+}
+
+/** Sum of the rarity of the claim's words found in the item. */
+function overlap(item: Item, query: Set<string>): number {
+  let score = 0;
+  for (const token of query) if (item.tokens.has(token)) score += idf(token);
+  return score;
+}
+
+/** An item counts as related to the claim from this score (about two uncommon words). */
+const RELATED_SCORE = 3;
+
+/** Items most related to the claim, in clause order, within budget characters. Case tables give one row. */
+function pickItems(candidates: Item[], query: Set<string>, budget: number, kind: RegulationKind, fallback: boolean): Item[] {
+  const scored = candidates.map((item) => ({ item, score: overlap(item, query) }));
+  let ranked = scored.filter((entry) => entry.score >= RELATED_SCORE).sort((a, b) => b.score - a.score || a.item.line - b.item.line || a.item.index - b.item.index);
+  if (ranked.length === 0 && fallback) ranked = scored;
+  const chosen: Item[] = [];
+  let used = 0;
+  for (const { item } of ranked) {
+    if (chosen.length > 0 && (kind === 'case' || used + item.text.length > budget)) break;
+    chosen.push(item);
+    used += item.text.length;
+  }
+  return chosen.sort((a, b) => a.line - b.line || a.index - b.index);
+}
+
+function joinItems(chosen: Item[], budget: number): string {
+  const lines = new Map<number, Item[]>();
+  for (const item of chosen) lines.set(item.line, [...(lines.get(item.line) ?? []), item]);
+  const text = [...lines.values()].map((group) => [group[0].prefix, ...group.map((item) => item.text)].filter(Boolean).join(' ')).join(' / ');
+  return text.length <= budget ? text : `${text.slice(0, budget - 1)}…`;
+}
+
+function render(outcome: RegulationSearchOutcome, level: Level): string {
+  const budget = level.excerpt;
   const { product } = outcome;
-  // Notes shared by several claims are printed once at the end and referred to by number.
   const notes: string[] = [];
   const ref = (note: string) => {
     let index = notes.indexOf(note);
     if (index < 0) index = notes.push(note) - 1;
     return `※${index + 1}`;
   };
-  // A provision (e.g. the 제37조 penalty) is printed in full the first time and referred back to afterwards.
-  const shownBasis = new Map<string, string>();
+  const basisLetters = new Map<string, string>();
+  const letter = (basis: string) => {
+    let code = basisLetters.get(basis);
+    if (!code) {
+      const n = basisLetters.size;
+      code = n < 26 ? String.fromCharCode(65 + n) : `Z${n - 25}`;
+      basisLetters.set(basis, code);
+    }
+    return code;
+  };
+  const kindsUsed = new Set<RegulationChunk['kind']>();
+  const shown = new Map<string, { label: string; items: Set<string> }>();
+
+  const modes = new Set(outcome.claims.map((claim) => claim.mode).filter(Boolean));
+  const modeLabel = (mode: ClaimOutcome['mode']) => (mode === 'hybrid' ? '의미+키워드' : mode === 'keyword_only' ? '키워드만' : '');
   const lines = [
-    `제품: ${product.name} · ${product.type} · ${product.functional_types.join(', ')} · 자료 판본 ${outcome.corpus_version}`,
-    '결과는 광고 문구와 관련된 규정 원문 발췌와 위반 시 적용될 수 있는 조문입니다. 위반 여부는 광고 맥락으로 판단하세요. 원문 전체는 get_regulation(chunk_id).',
+    `제품: ${product.name || '미확인'} · ${product.type || '미확인'} · ${product.functional_types.join(', ') || '미확인'} · 판본 ${outcome.corpus_version}`
+      + (modes.size === 1 ? ` · 검색 ${modeLabel([...modes][0] as ClaimOutcome['mode'])}` : ''),
+    '규정 발췌와 근거 조문입니다(위반 판정 아님). 발췌는 문구와 관련된 부분만이며 원문 전체는 get_regulation(id).',
   ];
+
   outcome.claims.forEach((claim, i) => {
-    const status = claim.status === 'ok' ? `결과 ${claim.results.length}건` : claim.status === 'no_results' ? '결과 없음' : '검색 실패';
-    const mode = claim.mode === 'hybrid' ? ' · 의미+키워드' : claim.mode === 'keyword_only' ? ' · 키워드만' : '';
-    lines.push('', `[주장 ${i + 1}] ${claim.claim_text} — ${status}${mode}${claim.limitations.length > 0 ? ` (${claim.limitations.map(ref).join(' ')})` : ''}`);
-    for (const error of claim.errors) lines.push(`오류 ${error.code}: ${error.message}`);
-    claim.results.forEach((result, j) => {
+    const status = claim.status === 'ok' ? `${claim.results.length}건` : claim.status === 'no_results' ? '결과 없음' : '검색 실패';
+    const mode = modes.size > 1 && claim.mode ? ` · ${modeLabel(claim.mode)}` : '';
+    const noteRefs = claim.limitations.length > 0 ? ` (${claim.limitations.map(ref).join(' ')})` : '';
+    lines.push(`[${i + 1}] ${claim.claim_text} — ${status}${mode}${noteRefs}`);
+    for (const error of claim.errors) lines.push(`  오류 ${error.code}: ${error.message}`);
+    const query = new Set(tokenize(claim.claim_text));
+    claim.results.slice(0, level.maxResults).forEach((result, j) => {
       const label = `${i + 1}-${j + 1}`;
-      const period = result.effective_from ? ` · ${result.effective_from}~${result.effective_to ?? ''}` : '';
-      lines.push(`${label}) ${result.chunk_id} · ${result.source_title} ${result.section}${period}`);
-      const basisLines = result.legal_basis.map((basis) => {
-        const first = shownBasis.get(basis);
-        if (!first) shownBasis.set(basis, label);
-        return `근거: ${first ? `${first}과 같음` : basis}`;
-      });
-      lines.push(...new Set(basisLines));
-      lines.push(result.text);
+      const chunk = byId.get(result.chunk_id);
+      kindsUsed.add(result.kind);
+      const basis = result.legal_basis.length > 0 ? ` · 근거 ${[...new Set(result.legal_basis.map(letter))].join('')}` : '';
+      const seen = shown.get(result.chunk_id);
+      if (seen && level.shortRepeats) {
+        lines.push(`${label} ${result.chunk_id} (${seen.label}과 같은 조항)`);
+        return;
+      }
+      lines.push(`${label} ${result.chunk_id} ${KIND_SHORT[result.kind]} · ${result.section}${basis}`);
+      if (!seen && (!chunk || budget === 0)) shown.set(result.chunk_id, { label, items: new Set() });
+      if (!chunk || budget === 0) return;
+      const all = items(chunk);
+      if (!seen) {
+        const chosen = pickItems(all, query, budget, chunk.kind, true);
+        shown.set(chunk.id, { label, items: new Set(chosen.map((item) => `${item.line}.${item.index}`)) });
+        if (chosen.length > 0) lines.push(`  ${joinItems(chosen, budget)}`);
+        return;
+      }
+      const fresh = pickItems(all.filter((item) => !seen.items.has(`${item.line}.${item.index}`)), query, budget, chunk.kind, false);
+      for (const item of fresh) seen.items.add(`${item.line}.${item.index}`);
+      lines.push(fresh.length > 0 ? `  (추가) ${joinItems(fresh, budget)}` : `  발췌는 ${seen.label} 참고`);
     });
   });
-  if (notes.length > 0) lines.push('', ...notes.map((note, i) => `※${i + 1} ${note}`));
+
+  if (basisLetters.size > 0) {
+    lines.push('', '근거 조문(위반 시 적용될 수 있는 조문·처분, 판정 아님):');
+    for (const [basis, code] of basisLetters) lines.push(`${code} ${basis}`);
+  }
+  const titles = new Map(REGULATION_CHUNKS.map((chunk) => [chunk.kind, chunk.sourceTitle]));
+  lines.push(`자료: ${[...kindsUsed].map((kind) => `${KIND_SHORT[kind]}=${titles.get(kind)}`).join(', ')}`);
+  if (level !== LEVELS[0]) {
+    const cut = [
+      budget === 0 ? '발췌를 뺐습니다' : '발췌를 줄였습니다',
+      level.shortRepeats ? '반복 조항은 번호만 적었습니다' : '',
+      Number.isFinite(level.maxResults) ? `주장마다 ${level.maxResults}위 결과만 남겼습니다` : '',
+    ].filter(Boolean).join(', ');
+    lines.push(`출력 길이 제한으로 ${cut}. 필요한 조항은 get_regulation(id)으로 확인하거나 주장을 나눠 다시 검색하세요.`);
+  }
+  if (notes.length > 0) lines.push(...notes.map((note, i) => `※${i + 1} ${note}`));
   return lines.join('\n');
 }
 
-/** Text for the model: every claim and every result, not truncated. Structured output is returned as searched. */
-export function formatClaims(outcome: RegulationSearchOutcome): { text: string; outcome: RegulationSearchOutcome } {
-  return { text: render(outcome), outcome };
+export interface CompactClaim {
+  claim_text: string;
+  status: ClaimOutcome['status'];
+  mode: ClaimOutcome['mode'];
+  results: { chunk_id: string; kind: RegulationKind }[];
+  errors: ClaimOutcome['errors'];
+}
+
+export interface CompactOutcome {
+  product: ProductInfo;
+  corpus_version: string;
+  claims: CompactClaim[];
+}
+
+/**
+ * Text for the model, never cut by claim: it steps down through LEVELS until it fits TEXT_LIMIT.
+ * Structured output is compact by default (ids, status, mode); details=true returns every field as searched,
+ * for evaluation scripts and tests.
+ */
+export function formatClaims(
+  outcome: RegulationSearchOutcome, options: { details?: boolean; limit?: number } = {},
+): { text: string; structured: RegulationSearchOutcome | CompactOutcome } {
+  const limit = options.limit ?? TEXT_LIMIT;
+  let text = '';
+  for (const level of LEVELS) {
+    text = render(outcome, level);
+    if (text.length <= limit) break;
+  }
+  if (options.details) return { text, structured: outcome };
+  return {
+    text,
+    structured: {
+      product: outcome.product, corpus_version: outcome.corpus_version,
+      claims: outcome.claims.map((claim) => ({
+        claim_text: claim.claim_text, status: claim.status, mode: claim.mode,
+        results: claim.results.map((result) => ({ chunk_id: result.chunk_id, kind: result.kind })), errors: claim.errors,
+      })),
+    },
+  };
 }

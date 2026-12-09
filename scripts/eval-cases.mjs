@@ -70,7 +70,7 @@ const modes = {};
 let version;
 for (const item of set.cases) {
   const started = Date.now();
-  const outcome = await call('search_regulations_batch', { product: item.product, claim_texts: item.claims.map((claim) => claim.claim_text), top_k: 5 });
+  const outcome = await call('search_regulations_batch', { product: item.product, claim_texts: item.claims.map((claim) => claim.claim_text), top_k: 5, include_details: true });
   latencies.push(Date.now() - started);
   version = outcome.corpus_version;
   outcome.claims.forEach((result, i) => {
