@@ -125,13 +125,22 @@ function rejected(status: number, message: string): Response {
   });
 }
 
-export async function handleMcpRequest(request: Request, apiKey: string | undefined, bindings: SearchBindings = {}): Promise<Response> {
-  // Server-to-server clients send no Origin. Browser origins must match this endpoint exactly.
-  const origin = request.headers.get('Origin');
-  if (origin !== null && origin !== new URL(request.url).origin) return rejected(403, '허용되지 않은 Origin입니다.');
-  if (!validKey(apiKey)) return rejected(503, 'MCP 인증 설정이 필요합니다.');
-  const token = request.headers.get('Authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
-  if (!token || token.length > 512 || !await secretMatches(token, apiKey)) return rejected(401, 'MCP 인증 정보를 확인해 주세요.');
+export interface AuthOptions {
+  /** The hosting platform's gateway already authenticated the caller; skip this server's own key and Origin checks. */
+  gatewayAuth?: boolean;
+}
+
+export async function handleMcpRequest(
+  request: Request, apiKey: string | undefined, bindings: SearchBindings = {}, auth: AuthOptions = {},
+): Promise<Response> {
+  if (!auth.gatewayAuth) {
+    // Server-to-server clients send no Origin. Browser origins must match this endpoint exactly.
+    const origin = request.headers.get('Origin');
+    if (origin !== null && origin !== new URL(request.url).origin) return rejected(403, '허용되지 않은 Origin입니다.');
+    if (!validKey(apiKey)) return rejected(503, 'MCP 인증 설정이 필요합니다.');
+    const token = request.headers.get('Authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
+    if (!token || token.length > 512 || !await secretMatches(token, apiKey)) return rejected(401, 'MCP 인증 정보를 확인해 주세요.');
+  }
 
   // Stateless: the SDK creates a fresh server per exchange, so no session state lives in the isolate.
   const handler = createMcpHandler(() => createServer(bindings), HANDLER_OPTIONS);
