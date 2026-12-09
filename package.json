@@ -1,0 +1,35 @@
+{
+  "name": "cosmetics-ad-regulation-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "화장품 광고 규정 의미 검색 MCP 서버 (Cloudflare Workers, bge-m3 + BM25 하이브리드)",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:semantic": "wrangler dev --env staging",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "corpus:build": "node scripts/build-regulation-corpus.mjs",
+    "corpus:check": "node scripts/build-regulation-corpus.mjs --check",
+    "eval": "node scripts/eval-regulation-search.mjs",
+    "build": "wrangler deploy --env \"\" --dry-run --outdir dist/local && wrangler deploy --env staging --dry-run --outdir dist/staging && wrangler deploy --env production --dry-run --outdir dist/production",
+    "check": "npm run corpus:check && npm run typecheck && npm test && npm run build",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.4",
+    "@cloudflare/workers-types": "5.20261207.1",
+    "@types/node": "22.20.7",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  }
+}

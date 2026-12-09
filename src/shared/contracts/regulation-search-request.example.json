@@ -1,0 +1,9 @@
+{
+  "claim_text": "흉터 자국이 깨끗하게 사라져요",
+  "product": {
+    "name": "○○ 진정 크림",
+    "type": "skin_care",
+    "functional_types": ["non_functional"]
+  },
+  "top_k": 2
+}

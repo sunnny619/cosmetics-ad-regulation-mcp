@@ -1,0 +1,68 @@
+name: Deploy Cloudflare Worker
+run-name: Deploy ${{ inputs.target_environment }} from ${{ github.ref_name }} at ${{ github.sha }}
+
+# Manual only: merging never deploys.
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: 배포할 환경
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Production deploys only from main; staging from any branch.
+    if: >-
+      startsWith(github.ref, 'refs/heads/') &&
+      (inputs.target_environment == 'staging' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ inputs.target_environment }}
+    concurrency:
+      group: cloudflare-deploy-${{ inputs.target_environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run check
+      # Cloudflare credentials reach only this step, after all checks. The API token needs
+      # Workers Scripts edit and Workers AI permissions on the account (the AI binding).
+      - name: Deploy
+        env:
+          DEPLOY_TARGET: ${{ inputs.target_environment }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MCP_API_KEY: ${{ secrets.MCP_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          SECRETS_FILE=$(mktemp "$RUNNER_TEMP/cloudflare-secrets.XXXXXX.json")
+          export SECRETS_FILE
+          trap 'rm -f "$SECRETS_FILE"' EXIT
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const name of ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'MCP_API_KEY']) {
+            if (!process.env[name]) throw new Error(`Missing deployment setting: ${name}`);
+          }
+          const key = process.env.MCP_API_KEY;
+          if (key.length < 32 || key.length > 512 || /\s/.test(key)) throw new Error('MCP_API_KEY must be 32–512 characters without whitespace');
+          fs.writeFileSync(process.env.SECRETS_FILE, JSON.stringify({ MCP_API_KEY: key }), { mode: 0o600 });
+          NODE
+          unset MCP_API_KEY
+          npx --no-install wrangler deploy --env "$DEPLOY_TARGET" --secrets-file "$SECRETS_FILE"
