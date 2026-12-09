@@ -32,7 +32,7 @@ if (accountId && apiToken) {
   }
 }
 const semanticStatus = (): SemanticStatus => semantic?.status() ?? offStatus;
-const bindings: Env = { MCP_API_KEY: env.MCP_API_KEY, AI: semantic?.ai as Env['AI'], MCP_AUTH_MODE: env.MCP_AUTH_MODE };
+const bindings: Env = { MCP_API_KEY: env.MCP_API_KEY, AI: semantic?.ai as Env['AI'], MCP_AUTH_MODE: env.MCP_AUTH_MODE, MCP_TEXT_LIMIT: env.MCP_TEXT_LIMIT };
 
 // The handler only uses waitUntil for background warm-up; in a long-lived process a detached promise is enough.
 const ctx = { waitUntil: (promise: Promise<unknown>) => { promise.catch(() => undefined); }, passThroughOnException: () => undefined } as unknown as ExecutionContext;

@@ -163,6 +163,15 @@ export async function searchClaims(
 // ---------------------------------------------------------------------------------------------------------------
 
 export const TEXT_LIMIT = 18_000;
+
+/**
+ * Text limit from MCP_TEXT_LIMIT, for agents whose builder keeps fewer characters (e.g. 5800 without a harness).
+ * Anything that is not a whole number from 1,000 to 1,000,000 falls back to TEXT_LIMIT.
+ */
+export function textLimitFrom(value: string | undefined): number {
+  const n = Number(value?.trim());
+  return value?.trim() && Number.isInteger(n) && n >= 1_000 && n <= 1_000_000 ? n : TEXT_LIMIT;
+}
 /** Tried in order until the text fits: shorter excerpts, then none, then one line per repeated clause, then top result only. */
 const LEVELS = [
   { excerpt: 220, shortRepeats: false, maxResults: Infinity },
@@ -213,11 +222,14 @@ function overlap(item: Item, query: Set<string>): number {
 /** An item counts as related to the claim from this score (about two uncommon words). */
 const RELATED_SCORE = 3;
 
-/** Items most related to the claim, in clause order, within budget characters. Case tables give one row. */
-function pickItems(candidates: Item[], query: Set<string>, budget: number, kind: RegulationKind, fallback: boolean): Item[] {
-  const scored = candidates.map((item) => ({ item, score: overlap(item, query) }));
-  let ranked = scored.filter((entry) => entry.score >= RELATED_SCORE).sort((a, b) => b.score - a.score || a.item.line - b.item.line || a.item.index - b.item.index);
-  if (ranked.length === 0 && fallback) ranked = scored;
+/**
+ * Items most related to the claim, in clause order, within budget characters. Case tables give one row.
+ * A clause with no related item gets no excerpt: its opening lines would only add unrelated text.
+ */
+function pickItems(candidates: Item[], query: Set<string>, budget: number, kind: RegulationKind): Item[] {
+  const ranked = candidates.map((item) => ({ item, score: overlap(item, query) }))
+    .filter((entry) => entry.score >= RELATED_SCORE)
+    .sort((a, b) => b.score - a.score || a.item.line - b.item.line || a.item.index - b.item.index);
   const chosen: Item[] = [];
   let used = 0;
   for (const { item } of ranked) {
@@ -259,11 +271,12 @@ function render(outcome: RegulationSearchOutcome, level: Level): string {
 
   const modes = new Set(outcome.claims.map((claim) => claim.mode).filter(Boolean));
   const modeLabel = (mode: ClaimOutcome['mode']) => (mode === 'hybrid' ? '의미+키워드' : mode === 'keyword_only' ? '키워드만' : '');
-  const lines = [
+  const head = [
     `제품: ${product.name || '미확인'} · ${product.type || '미확인'} · ${product.functional_types.join(', ') || '미확인'} · 판본 ${outcome.corpus_version}`
       + (modes.size === 1 ? ` · 검색 ${modeLabel([...modes][0] as ClaimOutcome['mode'])}` : ''),
     '규정 발췌와 근거 조문입니다(위반 판정 아님). 발췌는 문구와 관련된 부분만이며 원문 전체는 get_regulation(id).',
   ];
+  const lines: string[] = [];
 
   outcome.claims.forEach((claim, i) => {
     const status = claim.status === 'ok' ? `${claim.results.length}건` : claim.status === 'no_results' ? '결과 없음' : '검색 실패';
@@ -287,33 +300,37 @@ function render(outcome: RegulationSearchOutcome, level: Level): string {
       if (!chunk || budget === 0) return;
       const all = items(chunk);
       if (!seen) {
-        const chosen = pickItems(all, query, budget, chunk.kind, true);
+        const chosen = pickItems(all, query, budget, chunk.kind);
         shown.set(chunk.id, { label, items: new Set(chosen.map((item) => `${item.line}.${item.index}`)) });
         if (chosen.length > 0) lines.push(`  ${joinItems(chosen, budget)}`);
         return;
       }
-      const fresh = pickItems(all.filter((item) => !seen.items.has(`${item.line}.${item.index}`)), query, budget, chunk.kind, false);
+      const shownBefore = seen.items.size > 0;
+      const fresh = pickItems(all.filter((item) => !seen.items.has(`${item.line}.${item.index}`)), query, budget, chunk.kind);
       for (const item of fresh) seen.items.add(`${item.line}.${item.index}`);
-      lines.push(fresh.length > 0 ? `  (추가) ${joinItems(fresh, budget)}` : `  발췌는 ${seen.label} 참고`);
+      if (fresh.length > 0) lines.push(`  ${shownBefore ? '(추가) ' : ''}${joinItems(fresh, budget)}`);
+      else if (shownBefore) lines.push(`  발췌는 ${seen.label} 참고`);
     });
   });
 
+  // Provisions, notes and any shortening notice come before the claims: if a client still cuts the text, only the
+  // last claims are lost (and can be searched again), while every letter and ※ already printed keeps its meaning.
   if (basisLetters.size > 0) {
-    lines.push('', '근거 조문(위반 시 적용될 수 있는 조문·처분, 판정 아님):');
-    for (const [basis, code] of basisLetters) lines.push(`${code} ${basis}`);
+    head.push('근거 조문(위반 시 적용될 수 있는 조문·처분, 판정 아님):');
+    for (const [basis, code] of basisLetters) head.push(`${code} ${basis}`);
   }
+  if (notes.length > 0) head.push(...notes.map((note, i) => `※${i + 1} ${note}`));
   const titles = new Map(REGULATION_CHUNKS.map((chunk) => [chunk.kind, chunk.sourceTitle]));
-  lines.push(`자료: ${[...kindsUsed].map((kind) => `${KIND_SHORT[kind]}=${titles.get(kind)}`).join(', ')}`);
+  if (kindsUsed.size > 0) head.push(`자료: ${[...kindsUsed].map((kind) => `${KIND_SHORT[kind]}=${titles.get(kind)}`).join(', ')}`);
   if (level !== LEVELS[0]) {
     const cut = [
       budget === 0 ? '발췌를 뺐습니다' : '발췌를 줄였습니다',
       level.shortRepeats ? '반복 조항은 번호만 적었습니다' : '',
       Number.isFinite(level.maxResults) ? `주장마다 ${level.maxResults}위 결과만 남겼습니다` : '',
     ].filter(Boolean).join(', ');
-    lines.push(`출력 길이 제한으로 ${cut}. 필요한 조항은 get_regulation(id)으로 확인하거나 주장을 나눠 다시 검색하세요.`);
+    head.push(`출력 길이 제한으로 ${cut}. 필요한 조항은 get_regulation(id)으로 확인하거나 주장을 나눠 다시 검색하세요.`);
   }
-  if (notes.length > 0) lines.push(...notes.map((note, i) => `※${i + 1} ${note}`));
-  return lines.join('\n');
+  return [...head, '', ...lines].join('\n');
 }
 
 export interface CompactClaim {

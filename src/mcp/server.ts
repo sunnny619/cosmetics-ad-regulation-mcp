@@ -62,11 +62,14 @@ const SEARCH_DESCRIPTION = [
   '찾지 못하면 규정 용어로 바꿔 다시 검색합니다. 결과는 근거이며 위반 판정이 아닙니다. 원문 전체는 get_regulation(chunk_id).',
 ].join(' ');
 
-function createServer(bindings: SearchBindings): McpServer {
+/** Search bindings plus the text limit for search results (MCP_TEXT_LIMIT). */
+export type ServerBindings = SearchBindings & { textLimit?: number };
+
+function createServer(bindings: ServerBindings): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
 
   const run = async ({ include_details, ...input }: RegulationSearchInput & { include_details?: boolean }) => {
-    const { text, structured } = formatClaims(await searchClaims(input, bindings), { details: include_details });
+    const { text, structured } = formatClaims(await searchClaims(input, bindings), { details: include_details, limit: bindings.textLimit });
     return { content: [{ type: 'text' as const, text }], structuredContent: { ...structured } };
   };
 
@@ -135,7 +138,7 @@ export interface AuthOptions {
 }
 
 export async function handleMcpRequest(
-  request: Request, apiKey: string | undefined, bindings: SearchBindings = {}, auth: AuthOptions = {},
+  request: Request, apiKey: string | undefined, bindings: ServerBindings = {}, auth: AuthOptions = {},
 ): Promise<Response> {
   if (!auth.gatewayAuth) {
     // Server-to-server clients send no Origin. Browser origins must match this endpoint exactly.

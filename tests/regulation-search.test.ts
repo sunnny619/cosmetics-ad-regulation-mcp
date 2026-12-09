@@ -1,7 +1,7 @@
 import { env as baseEnv } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Env } from '../src/index';
-import { formatClaims, NOTE_CASE, NOTE_REVISION_DATE, searchClaims, TEXT_LIMIT, type RegulationSearchOutcome } from '../src/regulation/claims';
+import { formatClaims, NOTE_CASE, NOTE_REVISION_DATE, searchClaims, TEXT_LIMIT, textLimitFrom, type RegulationSearchOutcome } from '../src/regulation/claims';
 import { CORPUS_VERSION, REGULATION_CHUNKS, REGULATION_UNITS } from '../src/regulation/corpus.generated';
 import { tokenize } from '../src/regulation/keyword';
 import {
@@ -197,6 +197,36 @@ describe('legal basis', () => {
     expect(text).not.toContain('메디슨');           // unrelated items of the clause are left out
     expect(text).toContain('발췌는 1-1 참고');
   });
+
+  it('prints provisions and notes before the claims, so a cut text keeps every letter it cites', async () => {
+    const { text } = formatClaims(await searchClaims(claimsOf(['의약품 오인 피부 치료', '피부과 전문의 추천']), {}));
+    const firstClaim = text.indexOf('\n[1] ');
+    expect(text.indexOf('근거 조문(')).toBeGreaterThan(-1);
+    expect(text.indexOf('근거 조문(')).toBeLessThan(firstClaim);
+    expect(text.indexOf('※1 ')).toBeLessThan(firstClaim);
+    expect(text.slice(firstClaim)).not.toMatch(/\n[A-Z] 화장품법/);
+  });
+
+  it('gives no excerpt for a clause that shares no distinctive word with the claim', async () => {
+    const body = unit('지침_별표1_의약품오인_신체개선_원료_기타');
+    const fixed = async () => ({
+      status: 'ok' as const, mode: 'keyword_only' as const, corpus_version: CORPUS_VERSION, limitations: [],
+      results: [{ ...REGULATION_CHUNKS.find((chunk) => chunk.id === body.chunkIds[0])!, id: body.chunkIds[0], matched_by: ['keyword' as const], vector_score: null, score: 1 }],
+    }) as unknown as SearchOutcome;
+    const { text } = formatClaims(await searchClaims(claimsOf(['붉은 홍조', '얼굴 윤곽 V라인']), {}, { search: fixed }));
+    const [first, second] = text.split(/\n\[2\] /);
+    expect(first.slice(first.indexOf('\n[1] '))).not.toContain('다이어트');
+    expect(second).toContain('V라인');
+    expect(second).not.toContain('(추가)');
+    expect(second).not.toContain('참고');
+  });
+
+  it('reads MCP_TEXT_LIMIT, falling back to the default for anything unusable', () => {
+    expect(textLimitFrom(undefined)).toBe(TEXT_LIMIT);
+    expect(textLimitFrom('5800')).toBe(5800);
+    expect(textLimitFrom(' 20000 ')).toBe(20000);
+    for (const bad of ['', 'abc', '999', '5800.5', '-1', '2000000']) expect(textLimitFrom(bad)).toBe(TEXT_LIMIT);
+  });
 });
 
 describe('getRegulation', () => {
@@ -335,6 +365,10 @@ describe('regulation search tools (one claim or many, same contract)', () => {
     expect(result.claims.every((claim: { mode: string; results: unknown[] }) => claim.mode === 'hybrid' && claim.results.length === 5)).toBe(true);
     expect(Object.keys(result.claims[0].results[0]).sort()).toEqual(['chunk_id', 'kind']);
     expect(message.result.content[0].text.length).toBeLessThanOrEqual(TEXT_LIMIT);
+    // MCP_TEXT_LIMIT reaches the tool: a higher limit keeps more of the excerpts.
+    const roomy = await batch({ product, claim_texts: claims, top_k: 5 }, { AI: ai as unknown as Ai, MCP_TEXT_LIMIT: '60000' });
+    expect(roomy.result.content[0].text.length).toBeGreaterThan(TEXT_LIMIT);
+    expect(roomy.result.content[0].text).not.toContain('출력 길이 제한');
     const queries = claims.map(normalizeQuery);
     const queryCalls = ai.calls.filter((call) => call.texts.some((text) => queries.includes(text)));
     expect(queryCalls.map((call) => call.texts.length)).toEqual([EMBEDDING_BATCH, 60 - EMBEDDING_BATCH]);
