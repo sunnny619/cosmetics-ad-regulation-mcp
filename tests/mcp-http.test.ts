@@ -77,14 +77,13 @@ describe('MCP connection', () => {
 describe('search_regulations tool', () => {
   const product = { name: '○○크림', type: 'skin_care', functional_types: ['non_functional'] };
 
-  it('returns bounded text and the shared structured output without Workers AI', async () => {
+  it('returns text and the shared structured output without Workers AI', async () => {
     const result = (await callTool('search_regulations', { claim_text: '인체적용시험 보고서', product, top_k: 3 }, env)).result;
     expect(result.isError).toBeFalsy();
     expect(result.structuredContent).toMatchObject({ product, corpus_version: CORPUS_VERSION });
     expect(result.structuredContent.claims).toHaveLength(1);
     expect(result.structuredContent.claims[0]).toMatchObject({ claim_text: '인체적용시험 보고서', status: 'ok', mode: 'keyword_only' });
     expect(result.structuredContent.claims[0].results).toHaveLength(3);
-    expect(result.content[0].text.length).toBeLessThanOrEqual(5_500);
     expect(result.content[0].text).toContain('키워드만');
   });
 

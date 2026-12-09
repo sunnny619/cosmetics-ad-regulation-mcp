@@ -6,7 +6,7 @@
 | `semantic.ts` | bge-m3 임베딩, 코퍼스·질의 캐시, 정확 코사인 점수, 질의 일괄 임베딩(`prefetchQueryEmbeddings`) |
 | `keyword.ts` | 한글 2글자 단위 BM25 |
 | `search.ts` | 주장 하나의 의미+키워드 RRF 검색(`searchRegulations`), `get_regulation` |
-| `claims.ts` | 두 검색 도구의 공통 계약: 주장 1~10개 검색, 질의 일괄 임베딩, 적용 시점 주의, 출력 길이 제한 |
+| `claims.ts` | 두 검색 도구의 공통 계약: 주장 여러 개 검색(개수 제한 없음), 질의 일괄 임베딩, 적용 시점 주의 |
 
 ## 코퍼스 필드 (생성 단계에서 머리글로 채움)
 
@@ -36,7 +36,7 @@
 
 | 필드 | `search_regulations` | `search_regulations_batch` |
 | --- | --- | --- |
-| 주장 | `claim_text`: 1~300자 문자열 | `claim_texts`: 1~10개 배열, 각 1~300자 |
+| 주장 | `claim_text`: 1~300자 문자열 | `claim_texts`: 1개 이상 배열(상한 없음), 각 1~300자 |
 | `product` | 필수. `name`, `type`(`PRODUCT_TYPES`), `functional_types`(`FUNCTIONAL_TYPES` 1개 이상, 중복 불가, `non_functional`은 단독) | 같음 |
 | `kinds` | 선택. `law`·`enforcement_rule`·`substantiation_rule`·`guideline`·`case` | 같음(모든 주장에 적용) |
 | `top_k` | 선택. 주장당 1~5, 기본 3 | 같음 |
@@ -91,10 +91,10 @@
 | `effective_from`, `effective_to` | 위 "코퍼스 필드" 표 참고 |
 
 ### 동작
-1. Workers AI가 있으면 주장 전체를 **한 번의 `AI.run`**으로 임베딩해 질의 캐시에 넣습니다(캐시에 있는 문구는 뺌). 주장별 검색은 캐시를 씁니다.
+1. Workers AI가 있으면 주장을 **50개씩 한 번의 `AI.run`**으로 임베딩해 질의 캐시에 넣고(캐시에 있는 문구는 뺌), 그 50개를 검색한 뒤 다음 50개로 넘어갑니다. 주장이 많아도 모델의 한 번 입력 한도를 넘지 않습니다.
 2. 일괄 임베딩이 실패하면 주장마다 다시 시도하지 않고 모두 키워드로 검색합니다.
 3. 주장 하나가 예외로 실패해도 나머지는 계속합니다.
-4. 모델에게 주는 텍스트(`content[0].text`)는 5,500자 이하입니다. 넘으면 결과가 가장 많은 주장(같으면 뒤쪽)의 최하위 결과부터 하나씩 빼고, 그 주장의 `limitations`에 적습니다. `structuredContent`도 같이 줄여 둘이 일치합니다. 같은 주의는 `※n`, 같은 근거 조문은 `n-m과 같음`으로 한 번만 적습니다.
+4. 응답 길이는 제한하지 않습니다. 모든 주장과 결과를 그대로 돌려주고, `content[0].text`와 `structuredContent`는 같은 내용입니다. 텍스트에서는 같은 주의를 `※n`, 같은 근거 조문을 `n-m과 같음`으로 한 번만 적습니다. 주장이 많으면 응답이 길어지므로, 호출하는 쪽에 길이 제한이 있으면 주장을 나눠 보내세요.
 5. 주장 문구는 로그에 남기지 않습니다(`REGULATION_QUERY_EMBEDDING_FAILED`, `REGULATION_CLAIM_SEARCH_FAILED` 같은 코드만).
 
 예시(staging 실제 응답): [단건 요청](../shared/contracts/regulation-search-request.example.json) → [응답](../shared/contracts/regulation-search-response.example.json), [일괄 요청](../shared/contracts/regulation-search-batch-request.example.json) → [응답](../shared/contracts/regulation-search-batch-response.example.json)
