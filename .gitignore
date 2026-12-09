@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+uploads/
+private-data/
+indexes/
+evals/results/
+*.log
+.DS_Store
+__pycache__/
+.venv/
