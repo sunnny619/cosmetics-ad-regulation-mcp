@@ -86,12 +86,14 @@ npm run dev:semantic   # staging 설정으로 실행. Workers AI를 쓰므로 `n
 | `MCP_API_KEY` | `MCP_AUTH_MODE` 미설정 시 예 | `/mcp` Bearer 키(32~512자). 없으면 `/mcp`가 503을 돌려줍니다 |
 | `MCP_AUTH_MODE` | 아니오 | `platform`(소문자 정확히)이면 플랫폼 게이트웨이가 인증한다고 보고 서버 자체의 Bearer 키·Origin 검사를 건너뜁니다. 게이트웨이를 거치지 않고 컨테이너에 직접 닿을 수 있는 환경에서는 쓰지 마세요. 다른 값이거나 없으면 키 검사를 유지합니다 |
 | `CLOUDFLARE_ACCOUNT_ID` | 의미 검색 시 | Cloudflare 계정 id(32자) |
-| `CLOUDFLARE_AI_API_TOKEN` | 의미 검색 시 | Workers AI Read 권한 토큰. 두 값이 있으면 Workers AI REST API로 bge-m3 의미 검색을 하고, 없거나 호출이 실패하면 키워드 검색만 합니다(`mode: keyword_only`) |
+| `CLOUDFLARE_AI_API_TOKEN` | 의미 검색 시 | **시크릿**으로 넣습니다. Workers AI **Read와 Edit** 권한 토큰(Cloudflare 콘솔의 "Workers AI API Token" 템플릿). 두 값이 있으면 Workers AI REST API로 bge-m3 의미 검색을 하고, 없거나 형식이 틀리거나 호출이 실패하면 키워드 검색만 합니다(`mode: keyword_only`). 이 경우에도 서버는 정상으로 뜹니다 |
 | `MCP_PORT` | 아니오 | 기본 8000. `PORT`보다 우선해서, 플랫폼이 `PORT=8080`을 넣어도 8000을 유지합니다 |
 
-- 컨테이너는 `0.0.0.0:$MCP_PORT`(기본 8000)에서 `POST /mcp`와 `GET /health`를 엽니다. 시작 로그에 `semantic_search`와 `auth`(`platform_gateway` / `bearer_key` / `missing_key_requests_rejected`)가 찍히며 비밀값은 남기지 않습니다.
-- 의미 검색은 컨테이너에서 `api.cloudflare.com`으로 나가는 연결이 필요합니다. 플랫폼이 외부 연결을 막으면 키워드 검색으로 동작합니다. `/health`의 `semantic_search`는 설정 여부만 보여 주므로, 실제 동작은 검색 결과의 `mode`로 확인합니다.
-- 로컬에서 같은 방식으로 실행: `npm run build:node && MCP_API_KEY=… npm start`
+- 컨테이너는 `0.0.0.0:$MCP_PORT`(기본 8000)에서 `POST /mcp`와 `GET /health`를 엽니다. 시작 로그에 `auth`(`platform_gateway` / `bearer_key` / `missing_key_requests_rejected`)와 `semantic` 상태가 찍히며 비밀값은 남기지 않습니다.
+- 의미 검색은 컨테이너에서 `api.cloudflare.com`으로 나가는 연결이 필요합니다(문장을 벡터로 바꾸는 호출만 나가고, 규정 데이터와 순위 계산은 컨테이너 안에 있습니다). 플랫폼이 외부 연결을 막으면 키워드 검색으로 동작합니다.
+- 호출이 한 번 실패하면 60초 동안은 바로 키워드 검색으로 넘어가 매 요청이 타임아웃을 기다리지 않습니다. 시작할 때 코퍼스 임베딩이 실패하면 5초·15초·30초 뒤, 그다음엔 60초마다 다시 시도합니다.
+- 상태 확인: `GET /health`의 `semantic.state`가 `ready`면 의미 검색이 동작 중입니다. `off`(설정 없음), `starting`, `unavailable` 중 하나이며, 이유는 `semantic.last_error`(`INVALID_CREDENTIALS`, `WORKERS_AI_REST_401`/`403`, `NETWORK`, `TIMEOUT`)에 나옵니다. 시작 로그의 `semantic_ready`/`semantic_unavailable`도 같은 내용입니다. 검색 결과마다 `mode`(`hybrid`/`keyword_only`)도 나옵니다.
+- 로컬에서 같은 방식으로 실행: `npm run build:node && MCP_AUTH_MODE=platform CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_AI_API_TOKEN=… npm start` → `curl localhost:8000/health`
 
 ## Cloudflare Worker 배포
 
