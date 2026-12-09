@@ -8,7 +8,13 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build:node
 
-FROM node:22-slim
+# Runtime: Alpine, packages upgraded at build time (Debian's zlib1g carries CVE-2023-45853 unpatched).
+# The server is one bundled file and never runs npm, so npm/npx/corepack/yarn are removed: npm bundles cross-spawn
+# (CVE-2026-137199), which the scanner flags even though this server does not use it.
+FROM node:22-alpine
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-* /root/.npm /tmp/*
 ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
