@@ -38,17 +38,28 @@ async function rpc(id, method, params) {
 
 await rpc(0, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'regulation-eval', version: '1.0.0' } });
 
+// Results carry chunk ids; map them to clause file names (expected_units) with the local corpus.
+const corpusSource = readFileSync(new URL('../src/regulation/corpus.generated.ts', import.meta.url), 'utf8');
+const localVersion = corpusSource.match(/CORPUS_VERSION = "([0-9a-f]+)"/)[1];
+const chunks = JSON.parse(corpusSource.split('REGULATION_CHUNKS: readonly RegulationChunk[] = ')[1].trim().replace(/;$/, ''));
+const unitOf = new Map(chunks.map((chunk) => [chunk.id, chunk.unit]));
+// Product does not affect ranking; any valid product works.
+const product = { name: '평가용 제품', type: 'skin_care', functional_types: ['non_functional'] };
+
 const rows = [];
 for (const [i, item] of golden.queries.entries()) {
-  const message = await rpc(i + 1, 'tools/call', { name: 'search_regulations', arguments: { query: item.query, top_k: Math.min(topK, 8) } });
+  const message = await rpc(i + 1, 'tools/call', { name: 'search_regulations', arguments: { claim_text: item.query, product, top_k: Math.min(topK, 5) } });
   const outcome = message.result?.structuredContent;
   if (!outcome) throw new Error(`${item.id}: ${JSON.stringify(message.error ?? message.result)}`);
-  const units = outcome.results.map((result) => result.unit);
+  if (outcome.corpus_version !== localVersion) throw new Error(`배포 코퍼스(${outcome.corpus_version})와 로컬 코퍼스(${localVersion})가 다릅니다.`);
+  const claim = outcome.claims[0];
+  const results = claim.results.map((result) => ({ ...result, unit: unitOf.get(result.chunk_id) }));
+  const units = results.map((result) => result.unit);
   const rank = units.findIndex((unit) => item.expected_units.includes(unit)) + 1;
   rows.push({
-    id: item.id, query: item.query, mode: outcome.mode, rank,
-    expected_scores: outcome.results.filter((r) => item.expected_units.includes(r.unit)).map((r) => r.vector_score).filter((s) => s !== null),
-    other_scores: outcome.results.filter((r) => !item.expected_units.includes(r.unit)).map((r) => r.vector_score).filter((s) => s !== null),
+    id: item.id, query: item.query, mode: claim.mode, rank,
+    expected_scores: results.filter((r) => item.expected_units.includes(r.unit)).map((r) => r.vector_score).filter((s) => s !== null),
+    other_scores: results.filter((r) => !item.expected_units.includes(r.unit)).map((r) => r.vector_score).filter((s) => s !== null),
     top: units.slice(0, 3),
   });
 }

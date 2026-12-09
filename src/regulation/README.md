@@ -5,8 +5,8 @@
 | `corpus.generated.ts` | `npm run corpus:build`가 `data/regulations/*.md`로 만듭니다. 직접 고치지 않습니다 |
 | `semantic.ts` | bge-m3 임베딩, 코퍼스·질의 캐시, 정확 코사인 점수, 질의 일괄 임베딩(`prefetchQueryEmbeddings`) |
 | `keyword.ts` | 한글 2글자 단위 BM25 |
-| `search.ts` | 의미+키워드 RRF 결합, `search_regulations`·`get_regulation` |
-| `batch.ts` | `search_regulations_batch`: 주장 여러 개 일괄 검색, 적용 시점 주의, 출력 길이 제한 |
+| `search.ts` | 주장 하나의 의미+키워드 RRF 검색(`searchRegulations`), `get_regulation` |
+| `claims.ts` | 두 검색 도구의 공통 계약: 주장 1~10개 검색, 질의 일괄 임베딩, 적용 시점 주의, 출력 길이 제한 |
 
 ## 코퍼스 필드 (생성 단계에서 머리글로 채움)
 
@@ -17,7 +17,7 @@
 | `effectiveFrom`, `dateBasis` | 아래 표 |
 | `effectiveTo` | 확인한 종료일이 없어 모두 `null` |
 | `aliases` | `검색어:` 줄. 검색에만 씀 |
-| `legalBasis` | `근거:` 줄. `search_regulations` 출력에만 씀 |
+| `legalBasis` | `근거:` 줄. 결과의 `legal_basis`로 나가고 검색에는 쓰지 않음 |
 
 | 자료 | `effectiveFrom` | `dateBasis` | 일괄 검색 `limitations` |
 | --- | --- | --- | --- |
@@ -28,29 +28,22 @@
 | 처분 사례 | `null` | `case` | "처분 사례는 규정이 아님, 조문은 처분 당시 번호(옛 사목·바목·아목 = 현행 아목·사목·자목)" |
 | 그 밖 | `null` | `unknown` | "적용 시점 미확인: <chunk_id>" |
 
-## `search_regulations_batch`
+## 검색 도구: `search_regulations`·`search_regulations_batch` (공통 계약)
 
-입력: `product`(위 규칙), `claim_texts`(1~10개, 각 1~300자, 공백만 있는 값 거부), `top_k`(선택, 주장당 1~5, 기본 3). 정의되지 않은 필드는 거부합니다.
+두 도구는 같은 검색(주장마다 bge-m3 의미 검색 + BM25 키워드 검색, RRF 결합)을 하고, **입력 옵션과 출력 형식이 같습니다.** 다른 점은 주장을 하나(`claim_text`)로 받느냐 배열(`claim_texts`)로 받느냐뿐입니다. 주장 하나를 `search_regulations`로 보내면 `claim_texts`에 그 하나만 넣어 `search_regulations_batch`를 부른 것과 결과가 같습니다(테스트로 확인).
 
-동작
-1. Workers AI가 있으면 `claim_texts` 전체를 **한 번의 `AI.run`**으로 임베딩해 질의 캐시에 넣습니다. 이미 캐시에 있는 문구는 빼고 보냅니다.
-2. 주장마다 `searchRegulations`(의미+키워드 RRF)를 부릅니다. 임베딩은 캐시에서 꺼내므로 추가 호출이 없습니다.
-3. 일괄 임베딩이 실패하면 주장마다 다시 시도하지 않고 모두 키워드로 검색합니다.
-4. 주장 하나의 검색이 예외로 실패하면 그 주장만 `status: "error"`, `errors: [{ code: "SEARCH_FAILED", … }]`이고 나머지는 계속합니다.
-5. 키워드만 쓴 경우에도 `status`는 `ok`(또는 `no_results`)이고, `limitations` 맨 앞에 `키워드 검색만 사용: <이유>`가 붙습니다.
-6. 결과 `text`는 규정 원문 발췌로 최대 400자이고, 잘리면 끝이 `…`입니다. 원문 전체는 `get_regulation(chunk_id)`.
-7. 모델에게 주는 텍스트는 5,500자 이하입니다. 넘으면 결과가 가장 많은 주장(같으면 뒤쪽 주장)의 최하위 결과부터 하나씩 빼고, 그 주장의 `limitations`에 뺀 건수를 적습니다. `structuredContent`도 같이 줄여 둘이 일치합니다. 여러 주장에 같은 주의가 붙으면 텍스트에는 `※n`으로 한 번만 적습니다.
-8. 주장 문구는 로그에 남기지 않습니다. 로그에는 `REGULATION_BATCH_EMBEDDING_FAILED`, `REGULATION_BATCH_CLAIM_FAILED` 같은 코드만 남습니다.
+### 입력
 
-예시: [요청](../shared/contracts/regulation-search-batch-request.example.json), [응답](../shared/contracts/regulation-search-batch-response.example.json)
+| 필드 | `search_regulations` | `search_regulations_batch` |
+| --- | --- | --- |
+| 주장 | `claim_text`: 1~300자 문자열 | `claim_texts`: 1~10개 배열, 각 1~300자 |
+| `product` | 필수. `name`, `type`(`PRODUCT_TYPES`), `functional_types`(`FUNCTIONAL_TYPES` 1개 이상, 중복 불가, `non_functional`은 단독) | 같음 |
+| `kinds` | 선택. `law`·`enforcement_rule`·`substantiation_rule`·`guideline`·`case` | 같음(모든 주장에 적용) |
+| `top_k` | 선택. 주장당 1~5, 기본 3 | 같음 |
 
-```json
-{
-  "product": { "name": "○○ 진정 크림", "type": "skin_care", "functional_types": ["non_functional"] },
-  "claim_texts": ["흉터 자국이 깨끗하게 사라져요", "피부과 전문의가 추천한 크림", "4주 사용 후 주름 30% 감소"],
-  "top_k": 2
-}
-```
+공백만 있는 주장과 정의되지 않은 필드는 거부합니다. `product`는 검색 순위에 쓰지 않고 그대로 돌려줍니다. 제품 유형·기능성에 따른 판정은 에이전트가 합니다.
+
+### 출력 (`structuredContent`)
 
 ```json
 {
@@ -60,15 +53,23 @@
     {
       "claim_text": "흉터 자국이 깨끗하게 사라져요",
       "status": "ok",
+      "mode": "hybrid",
       "results": [
         {
           "chunk_id": "r025-p1",
-          "text": "· 임신선, 튼살 — 비고: … (최대 400자)…",
+          "kind": "guideline",
+          "text": "· 임신선, 튼살 — 비고: … (최대 400자, 잘리면 끝이 …)",
           "source_title": "화장품 표시·광고 관리 지침",
           "section": "[별표 1] 의약품 오인-피부 관련 표현",
           "source_url": "https://www.mfds.go.kr/brd/m_1060/view.do?seq=16018",
           "effective_from": "2026-11-30",
-          "effective_to": null
+          "effective_to": null,
+          "legal_basis": [
+            "화장품법 제13조제1항제1호(의약품 오인) · 시행규칙 별표 5 제2호가목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
+            "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
+          ],
+          "matched_by": ["vector", "keyword"],
+          "vector_score": 0.62
         }
       ],
       "limitations": ["지침의 effective_from은 시행일이 아닌 개정일 기준입니다."],
@@ -77,3 +78,23 @@
   ]
 }
 ```
+
+| 필드 | 뜻 |
+| --- | --- |
+| `claims[]` | 입력 순서 그대로 |
+| `status` | `ok` 결과 있음 · `no_results` 검색은 됐지만 결과 없음 · `error` 그 주장만 실패(`errors`에 `SEARCH_FAILED`) |
+| `mode` | `hybrid` 의미+키워드 · `keyword_only` 의미 검색을 못 씀(`limitations` 맨 앞에 `키워드 검색만 사용: <이유>`, `status`는 그대로 `ok`) · `error`일 때 `null` |
+| `chunk_id` | `get_regulation`에 넣으면 조항 원문 전체 |
+| `text` | 규정 원문 발췌, 최대 400자 |
+| `legal_basis` | 위반 시 적용될 수 있는 법 조항 → 시행규칙 별표 5 목 → 별표 7 처분 → 제37조 벌칙. 정의·통계 같은 조항은 빈 배열. 참고 근거이며 판정이 아님 |
+| `matched_by`, `vector_score` | 어느 검색이 찾았는지, 의미 검색 코사인 유사도(키워드만이면 `null`) |
+| `effective_from`, `effective_to` | 위 "코퍼스 필드" 표 참고 |
+
+### 동작
+1. Workers AI가 있으면 주장 전체를 **한 번의 `AI.run`**으로 임베딩해 질의 캐시에 넣습니다(캐시에 있는 문구는 뺌). 주장별 검색은 캐시를 씁니다.
+2. 일괄 임베딩이 실패하면 주장마다 다시 시도하지 않고 모두 키워드로 검색합니다.
+3. 주장 하나가 예외로 실패해도 나머지는 계속합니다.
+4. 모델에게 주는 텍스트(`content[0].text`)는 5,500자 이하입니다. 넘으면 결과가 가장 많은 주장(같으면 뒤쪽)의 최하위 결과부터 하나씩 빼고, 그 주장의 `limitations`에 적습니다. `structuredContent`도 같이 줄여 둘이 일치합니다. 같은 주의는 `※n`, 같은 근거 조문은 `n-m과 같음`으로 한 번만 적습니다.
+5. 주장 문구는 로그에 남기지 않습니다(`REGULATION_QUERY_EMBEDDING_FAILED`, `REGULATION_CLAIM_SEARCH_FAILED` 같은 코드만).
+
+예시(staging 실제 응답): [단건 요청](../shared/contracts/regulation-search-request.example.json) → [응답](../shared/contracts/regulation-search-response.example.json), [일괄 요청](../shared/contracts/regulation-search-batch-request.example.json) → [응답](../shared/contracts/regulation-search-batch-response.example.json)

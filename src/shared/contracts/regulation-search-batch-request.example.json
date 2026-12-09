@@ -1,13 +1,13 @@
 {
-  "product": {
-    "name": "○○ 진정 크림",
-    "type": "skin_care",
-    "functional_types": ["non_functional"]
-  },
   "claim_texts": [
     "흉터 자국이 깨끗하게 사라져요",
     "피부과 전문의가 추천한 크림",
     "4주 사용 후 주름 30% 감소"
   ],
+  "product": {
+    "name": "○○ 진정 크림",
+    "type": "skin_care",
+    "functional_types": ["non_functional"]
+  },
   "top_k": 2
 }

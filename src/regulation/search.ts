@@ -157,34 +157,3 @@ export function getRegulation(id: string): RegulationDocument | undefined {
     source_url: chunks[0]?.sourceUrl ?? null, corpus_version: CORPUS_VERSION,
   };
 }
-
-/** Plain-text rendering for the model, bounded so builder tool results stay short. */
-export function formatSearch(outcome: SearchOutcome, maxChars = 5_000): string {
-  const lines = [`검색 방식: ${outcome.mode === 'hybrid' ? '의미+키워드' : '키워드만'} · 결과 ${outcome.results.length}건 · 자료 판본 ${outcome.corpus_version}`];
-  if (outcome.status === 'no_results') lines.push('관련 조항을 찾지 못했습니다. 검색어를 규정 용어로 바꿔 다시 검색하거나 "근거 확인 필요"로 표시하세요.');
-  let used = lines[0].length;
-  let omitted = 0;
-  // The same provision (e.g. the 제37조 penalty) recurs across results; print it once and refer back.
-  const shownBasis = new Map<string, number>();
-  outcome.results.forEach((result, index) => {
-    const basis = result.legal_basis.map((line) => {
-      const first = shownBasis.get(line);
-      return `위반 시 적용될 수 있는 조문: ${first === undefined ? line : `[${first}]과 같음`}`;
-    });
-    const block = [
-      `\n[${index + 1}] ${result.id} · ${result.kind_label} · ${result.title}${result.parts > 1 ? ` (부분 ${result.part}/${result.parts})` : ''}`,
-      `기준: ${result.edition}${result.source_url ? ` · ${result.source_url}` : ''}`,
-      ...result.notes.map((note) => `참고: ${note}`),
-      ...[...new Set(basis)],
-      result.text,
-    ].join('\n');
-    if (used + block.length > maxChars) { omitted += 1; return; }
-    used += block.length;
-    lines.push(block);
-    for (const line of result.legal_basis) if (!shownBasis.has(line)) shownBasis.set(line, index + 1);
-  });
-  if (shownBasis.size > 0) lines.push('\n조문은 위반 시 적용될 수 있는 참고 근거입니다. 실제 위반 여부와 처분은 광고 전체 맥락으로 판단합니다.');
-  if (omitted > 0) lines.push(`\n길이 제한으로 ${omitted}건을 뺐습니다. top_k를 줄이거나 get_regulation으로 원문을 보세요.`);
-  for (const limitation of outcome.limitations) lines.push(`\n주의: ${limitation}`);
-  return lines.join('\n');
-}

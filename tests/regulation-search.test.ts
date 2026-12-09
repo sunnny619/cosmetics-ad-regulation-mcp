@@ -1,11 +1,11 @@
 import { env as baseEnv } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Env } from '../src/index';
-import { formatBatch, NOTE_CASE, NOTE_REVISION_DATE, searchRegulationsBatch } from '../src/regulation/batch';
+import { formatClaims, NOTE_CASE, NOTE_REVISION_DATE, searchClaims } from '../src/regulation/claims';
 import { CORPUS_VERSION, REGULATION_CHUNKS, REGULATION_UNITS } from '../src/regulation/corpus.generated';
 import { tokenize } from '../src/regulation/keyword';
 import {
-  CASE_NUMBERING_NOTE, formatSearch, getRegulation, searchRegulations, VECTOR_MIN_SCORE,
+  CASE_NUMBERING_NOTE, getRegulation, searchRegulations, VECTOR_MIN_SCORE,
 } from '../src/regulation/search';
 import {
   corpusEmbeddings, EMBEDDING_BATCH, EMBEDDING_MODEL, embeddingText, resetSemanticCache, semanticScores,
@@ -14,6 +14,10 @@ import { REGULATION_KINDS } from '../src/regulation/types';
 import { callTool, fakeAi, mcpKey, unit } from './helpers';
 
 beforeEach(() => resetSemanticCache());
+
+const PRODUCT = { name: '○○크림', type: 'skin_care', functional_types: ['non_functional'] } as const;
+const claimsOf = (claim_texts: string[], extra: { kinds?: ('law' | 'enforcement_rule' | 'substantiation_rule' | 'guideline' | 'case')[]; top_k?: number } = {}) =>
+  ({ product: { ...PRODUCT, functional_types: [...PRODUCT.functional_types] }, claim_texts, ...extra });
 
 describe('regulation corpus', () => {
   it('bundles every clause file as stable, bounded chunks', () => {
@@ -69,7 +73,7 @@ describe('semantic index', () => {
     expect(embeddingText(penalty)).toContain('형벌');
     const outcome = await searchRegulations('형벌', { kinds: ['law'] }, {});
     expect(outcome.results[0].unit).toBe('화장품법_제37조_벌칙');
-    expect(formatSearch(outcome)).not.toContain('검색어:');
+    expect(formatClaims(await searchClaims(claimsOf(['형벌'], { kinds: ['law'] }), {})).text).not.toContain('검색어:');
   });
 
   it('retries the corpus embedding after a failure instead of caching it', async () => {
@@ -104,7 +108,7 @@ describe('searchRegulations', () => {
   it('distinguishes no results from a failed search', async () => {
     const outcome = await searchRegulations('zzqx', {}, {});
     expect(outcome).toMatchObject({ status: 'no_results', results: [] });
-    expect(formatSearch(outcome)).toContain('찾지 못했습니다');
+    expect(formatClaims(await searchClaims(claimsOf(['zzqx']), {})).text).toContain('결과 없음');
   });
 
   it('finds a paraphrase that shares no keywords and drops weak semantic matches', async () => {
@@ -148,15 +152,6 @@ describe('searchRegulations', () => {
     expect(outcome).toMatchObject({ status: 'ok', mode: 'keyword_only' });
     expect(outcome.limitations.join()).toContain('오류');
   });
-
-  it('bounds the text handed to the model', async () => {
-    const outcome = await searchRegulations('광고 표시 화장품 표현 실증 자료 시험', { topK: 8 }, {});
-    expect(outcome.results).toHaveLength(8);
-    const text = formatSearch(outcome, 2_000);
-    expect(text.length).toBeLessThanOrEqual(2_400);
-    expect(text).toContain('길이 제한');
-    expect(formatSearch(outcome).length).toBeLessThanOrEqual(5_600);
-  });
 });
 
 describe('legal basis', () => {
@@ -181,13 +176,12 @@ describe('legal basis', () => {
   });
 
   it('prints each provision once and refers back to it', async () => {
-    const outcome = await searchRegulations('의약품 오인 피부 치료', { kinds: ['guideline'], topK: 5 }, {});
-    const text = formatSearch(outcome);
-    expect(text).toContain('위반 시 적용될 수 있는 조문: 화장품법 제13조제1항제1호');
+    const { text, outcome } = formatClaims(await searchClaims(claimsOf(['의약품 오인 피부 치료'], { kinds: ['guideline'], top_k: 5 }), {}));
+    expect(text).toContain('근거: 화장품법 제13조제1항제1호');
     expect(text).toContain('과 같음');
     expect(text.match(/1년 이하의 징역/g)).toHaveLength(1);
-    expect(text).toContain('참고 근거');
-    expect(outcome.results[0].legal_basis.length).toBeGreaterThan(0);
+    expect(text).not.toMatch(/(근거: \d+-\d+과 같음)\n\1/);
+    expect(outcome.claims[0].results[0].legal_basis.length).toBeGreaterThan(0);
   });
 });
 
@@ -204,7 +198,7 @@ describe('getRegulation', () => {
   });
 });
 
-describe('search_regulations_batch', () => {
+describe('regulation search tools (one claim or many, same contract)', () => {
   const product = { name: '○○크림', type: 'skin_care', functional_types: ['non_functional'] } as const;
   const mcpEnv = (extra: Partial<Env> = {}): Env => ({ ...(baseEnv as unknown as Env), MCP_API_KEY: mcpKey, ...extra });
   const batch = (args: unknown, extra: Partial<Env> = {}) => callTool('search_regulations_batch', args, mcpEnv(extra));
@@ -221,12 +215,13 @@ describe('search_regulations_batch', () => {
     expect(outcome.claims.map((claim: { claim_text: string }) => claim.claim_text)).toEqual(claims);
     for (const claim of outcome.claims) {
       expect(claim.status).toBe('ok');
+      expect(claim.mode).toBe('hybrid');
       expect(claim.errors).toEqual([]);
       expect(claim.results.length).toBeGreaterThan(0);
       expect(claim.results.length).toBeLessThanOrEqual(3);
       expect(claim.limitations.join()).not.toContain('키워드 검색만 사용');
       for (const hit of claim.results) {
-        expect(Object.keys(hit).sort()).toEqual(['chunk_id', 'effective_from', 'effective_to', 'section', 'source_title', 'source_url', 'text']);
+        expect(Object.keys(hit).sort()).toEqual(['chunk_id', 'effective_from', 'effective_to', 'kind', 'legal_basis', 'matched_by', 'section', 'source_title', 'source_url', 'text', 'vector_score']);
         expect(hit.chunk_id).toMatch(/^r\d{3}-p\d+$/);
         expect(hit.text.length).toBeLessThanOrEqual(400);
         if (hit.effective_from !== null) expect(hit.effective_from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -244,30 +239,30 @@ describe('search_regulations_batch', () => {
       if (query === '실패할 주장') throw new Error('synthetic failure');
       return searchRegulations(query, options, bindings);
     };
-    const outcome = await searchRegulationsBatch({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: claims }, {}, { search });
+    const outcome = await searchClaims({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: claims }, {}, { search });
     expect(outcome.claims.map((claim) => claim.status)).toEqual(['ok', 'error', 'ok']);
-    expect(outcome.claims[1]).toMatchObject({ results: [], errors: [{ code: 'SEARCH_FAILED' }] });
+    expect(outcome.claims[1]).toMatchObject({ mode: null, results: [], errors: [{ code: 'SEARCH_FAILED' }] });
     expect(JSON.stringify(outcome.claims[1])).not.toContain('synthetic');
   });
 
   it('reports keyword-only search when Workers AI is missing or fails, still as ok', async () => {
-    const unbound = await searchRegulationsBatch({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: ['인체적용시험 보고서'] }, {});
-    expect(unbound.claims[0].status).toBe('ok');
+    const unbound = await searchClaims({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: ['인체적용시험 보고서'] }, {});
+    expect(unbound.claims[0]).toMatchObject({ status: 'ok', mode: 'keyword_only' });
     expect(unbound.claims[0].limitations[0]).toMatch(/^키워드 검색만 사용: /);
 
     const ai = fakeAi({}, { fail: true });
-    const failed = await searchRegulationsBatch({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: ['인체적용시험 보고서', '보습 효과'] }, { ai });
+    const failed = await searchClaims({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: ['인체적용시험 보고서', '보습 효과'] }, { ai });
     expect(failed.claims.every((claim) => claim.limitations[0] === '키워드 검색만 사용: 의미 검색 중 오류가 났습니다.')).toBe(true);
     expect(ai.calls).toHaveLength(1);
   });
 
   it('separates no results from errors', async () => {
-    const outcome = await searchRegulationsBatch({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: ['zzqx'] }, {});
+    const outcome = await searchClaims({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: ['zzqx'] }, {});
     expect(outcome.claims[0]).toMatchObject({ status: 'no_results', results: [], errors: [] });
   });
 
   it('adds date notes: revision date for guidelines, not-yet-effective rules and dispositions', async () => {
-    const outcome = await searchRegulationsBatch({ product: { ...product, functional_types: ['non_functional'] },
+    const outcome = await searchClaims({ product: { ...product, functional_types: ['non_functional'] },
       claim_texts: ['의약품 오인 처분 사례', '인체 외 시험 자료', '피부 관련 금지표현'], top_k: 5 }, {}, { today: '2026-12-09' });
     const all = outcome.claims.flatMap((claim) => claim.limitations).join('\n');
     expect(all).toContain(NOTE_CASE);
@@ -307,9 +302,9 @@ describe('search_regulations_batch', () => {
 
   it('keeps the model text within 5,500 characters by dropping lower-ranked results', async () => {
     const claims = Array.from({ length: 10 }, (_, i) => `광고 표시 화장품 표현 실증 자료 시험 ${i} ${'효능 '.repeat(40)}`.slice(0, 300));
-    const raw = await searchRegulationsBatch({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: claims, top_k: 5 }, {});
+    const raw = await searchClaims({ product: { ...product, functional_types: ['non_functional'] }, claim_texts: claims, top_k: 5 }, {});
     expect(raw.claims.reduce((sum, claim) => sum + claim.results.length, 0)).toBe(50);
-    const { text, outcome } = formatBatch(raw);
+    const { text, outcome } = formatClaims(raw);
     expect(text.length).toBeLessThanOrEqual(5_500);
     const kept = outcome.claims.reduce((sum, claim) => sum + claim.results.length, 0);
     expect(kept).toBeLessThan(50);
@@ -319,5 +314,33 @@ describe('search_regulations_batch', () => {
       expect(claim.results.map((hit) => hit.chunk_id)).toEqual(raw.claims[i].results.slice(0, claim.results.length).map((hit) => hit.chunk_id));
     });
     expect((await batch({ product, claim_texts: claims, top_k: 5 })).result.content[0].text.length).toBeLessThanOrEqual(5_500);
+  });
+
+  it('answers one claim through search_regulations exactly as search_regulations_batch does', async () => {
+    const id = unit('지침_별표1_의약품오인_피부관련표현').chunkIds[0];
+    const claim = '흉터 자국을 없애 줘요';
+    const options = { product, kinds: ['guideline', 'case'], top_k: 4 };
+    const single = await callTool('search_regulations', { claim_text: claim, ...options }, mcpEnv({ AI: fakeAi({ [claim]: { [id]: 0.8 } }) as unknown as Ai }));
+    resetSemanticCache();
+    const many = await callTool('search_regulations_batch', { claim_texts: [claim], ...options }, mcpEnv({ AI: fakeAi({ [claim]: { [id]: 0.8 } }) as unknown as Ai }));
+    expect(single.result.structuredContent).toEqual(many.result.structuredContent);
+    expect(single.result.content[0].text).toBe(many.result.content[0].text);
+    const [first] = single.result.structuredContent.claims[0].results;
+    expect(first).toMatchObject({ chunk_id: id, kind: 'guideline', vector_score: 0.8 });
+    expect(first.matched_by).toContain('vector');
+    expect(first.legal_basis.join()).toContain('제13조제1항제1호');
+    expect(single.result.structuredContent.claims[0].results.every((hit: { kind: string }) => ['guideline', 'case'].includes(hit.kind))).toBe(true);
+  });
+
+  it('rejects the same invalid input on both tools', async () => {
+    for (const [name, base] of [['search_regulations', { claim_text: '보습' }], ['search_regulations_batch', { claim_texts: ['보습'] }]] as const) {
+      for (const bad of [{ product: { ...product, functional_types: ['non_functional', 'whitening'] } }, { product, top_k: 6 }, { product, kinds: ['blog'] }, {}]) {
+        const message = await callTool(name, { ...base, ...bad }, mcpEnv());
+        expect(message.error ?? message.result.isError).toBeTruthy();
+      }
+      expect((await callTool(name, { ...base, product }, mcpEnv())).result.isError).toBeFalsy();
+    }
+    const blank = await callTool('search_regulations', { claim_text: ' ', product }, mcpEnv());
+    expect(blank.error ?? blank.result.isError).toBeTruthy();
   });
 });

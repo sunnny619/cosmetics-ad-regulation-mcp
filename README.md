@@ -12,15 +12,18 @@
 
 | 도구 | 입력 | 출력 |
 | --- | --- | --- |
-| `search_regulations` | `query`(1~300자), `kinds`(선택: `law`·`enforcement_rule`·`substantiation_rule`·`guideline`·`case`), `top_k`(선택, 1~8, 기본 5) | 모델이 읽을 텍스트(최대 약 5,000자)와 `structuredContent`(`status`, `mode`, `results[]`, `limitations`) |
-| `search_regulations_batch` | `product`(제품 유형·기능성), `claim_texts`(1~10개), `top_k`(선택, 주장당 1~5, 기본 3) | 주장별 `status`·결과 발췌(최대 400자)·자료명·조항·적용 시점·`limitations`. 자세한 내용: [`src/regulation/README.md`](src/regulation/README.md) |
+| `search_regulations` | `claim_text`(1~300자), `product`, `kinds`(선택), `top_k`(선택, 1~5, 기본 3) | `{ product, corpus_version, claims: [1개] }` |
+| `search_regulations_batch` | `claim_texts`(1~10개), 나머지는 위와 같음 | `{ product, corpus_version, claims: [입력 순서대로] }` |
 | `get_regulation` | `id`(`r012` 또는 `r012-p2`) | 조항 원문 전체와 출처 |
 | `echo` | `text` | 연결 확인용 |
 
-- `mode`가 `hybrid`면 의미 검색과 키워드 검색을 함께 쓴 것이고, `keyword_only`면 키워드 검색만 쓴 것입니다. 키워드 검색만 쓴 이유는 `limitations`에 적힙니다.
-- 결과가 없으면 `status: "no_results"`를 돌려줍니다. 검색 실패와 구분됩니다.
-- 처분 사례가 결과에 있으면 "조문 번호는 처분 당시 번호"라는 주의가 자동으로 붙습니다.
-- 금지·준수 조항(시행규칙 별표 5, 지침 별표 1·2, 처분 사례, 법 제13·14조)에는 `legal_basis`가 붙습니다. 위반 시 적용될 수 있는 **법 조항 → 시행규칙 별표 5 목 → 별표 7 처분 기준 → 제37조 벌칙**입니다. 텍스트 출력에서는 앞 결과와 같은 조문을 `[n]과 같음`으로 줄입니다. 이 조문은 참고 근거일 뿐 위반 판정이 아닙니다. 판정은 A2 에이전트가 광고 전체 맥락을 보고 합니다.
+두 검색 도구는 **같은 검색과 같은 출력 형식**을 씁니다. 주장마다 다음을 돌려줍니다.
+- `status`: `ok`, `no_results`, `error`
+- `mode`: `hybrid`(의미+키워드), `keyword_only`
+- 결과마다 규정 원문 발췌(최대 400자), 자료명·조항·출처·적용 시점, `legal_basis`(위반 시 적용될 수 있는 법 조항 → 시행규칙 별표 5 목 → 별표 7 처분 기준 → 제37조 벌칙)
+- `limitations`: 적용 시점 주의(지침은 개정일 기준, 실증 고시는 시행 전, 처분 사례 조문은 처분 당시 번호)
+
+결과는 근거일 뿐 위반 판정이 아닙니다. 판정은 A2 에이전트가 광고 맥락을 보고 합니다. 필드 설명과 예시는 [`src/regulation/README.md`](src/regulation/README.md)에 있습니다.
 
 `GET /health`는 인증 없이 코퍼스 판본, 조각 수, 의미 검색 연결 여부를 돌려줍니다.
 
@@ -114,13 +117,13 @@ MCP_URL=https://<worker 주소>/mcp npm run eval     # --top-k 8, --json 옵션 
 - 지시문 예시:
 
 ```text
-주장 목록을 search_regulations_batch로 한 번에 검색한다(product 포함). 주장 하나를 더 찾아볼 때는 search_regulations를 쓴다.
+주장 목록을 search_regulations_batch로 한 번에 검색한다(product 포함). 주장 하나를 다시 찾을 때는 search_regulations(claim_text, product)를 쓴다. 두 도구의 출력 형식은 같다.
 - 광고 문구 원문으로 찾지 못하면 규정 용어로 바꿔 다시 검색한다(예: "흉터 제거" → "의약품 오인 피부 표현").
 - 금지표현은 kinds=["guideline"], 근거 조문은 ["law","enforcement_rule"], 처분 사례는 ["case"]로 좁혀도 된다.
-- 인용은 결과 text에서 그대로 복사하고 id와 기준(판본)을 적는다. 결과에 없는 조항·기간은 쓰지 않는다.
+- 인용은 결과 text에서 그대로 복사하고 chunk_id와 section, effective_from을 적는다. 결과에 없는 조항·기간은 쓰지 않는다.
 - legal_basis는 적용될 수 있는 조문으로 인용하되, 위반 여부는 광고 맥락으로 직접 판단한다.
-- 원문 전체가 필요하면 get_regulation(id).
-- status가 no_results·error이거나 limitations에 "키워드 검색만 사용"이 있으면 "근거 확인 필요"를 함께 적는다.
+- 원문 전체가 필요하면 get_regulation(chunk_id).
+- status가 no_results·error이거나 mode가 keyword_only면 "근거 확인 필요"를 함께 적는다.
 ```
 
 ## 파일
@@ -131,10 +134,10 @@ MCP_URL=https://<worker 주소>/mcp npm run eval     # --top-k 8, --json 옵션 
 | `src/mcp/server.ts` | MCP 도구 정의, 인증, Origin 검사 |
 | `src/regulation/semantic.ts` | bge-m3 임베딩, 코퍼스·질의 캐시, 코사인 점수 |
 | `src/regulation/keyword.ts` | BM25 키워드 검색 |
-| `src/regulation/search.ts` | 결합(RRF), 필터, 결과 텍스트, `get_regulation` |
-| `src/regulation/batch.ts` | `search_regulations_batch` |
-| `src/shared/contracts/` | 제품 코드·검증 규칙, 일괄 검색 요청·응답 예시 |
+| `src/regulation/search.ts` | 주장 하나의 결합(RRF) 검색, 필터, `get_regulation` |
+| `src/regulation/claims.ts` | 두 검색 도구의 공통 입출력(주장 1~10개) |
+| `src/shared/contracts/` | 제품 코드·검증 규칙, 검색 요청·응답 예시 |
 | `src/regulation/corpus.generated.ts` | `npm run corpus:build`로 자동 생성 |
 | `scripts/` | 코퍼스 생성·검사, 품질 측정 |
 | `evals/dev/`, `evals/holdout/` | 개발용 질의 20개, 검증용 질의 25개 |
-| `tests/` | vitest(Workers 런타임) 54개 |
+| `tests/` | vitest(Workers 런타임) 57개 |

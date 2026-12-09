@@ -75,28 +75,33 @@ describe('MCP connection', () => {
 });
 
 describe('search_regulations tool', () => {
-  it('returns bounded text and structured results without Workers AI', async () => {
-    const result = (await callTool('search_regulations', { query: '인체적용시험 보고서', top_k: 3 }, env)).result;
+  const product = { name: '○○크림', type: 'skin_care', functional_types: ['non_functional'] };
+
+  it('returns bounded text and the shared structured output without Workers AI', async () => {
+    const result = (await callTool('search_regulations', { claim_text: '인체적용시험 보고서', product, top_k: 3 }, env)).result;
     expect(result.isError).toBeFalsy();
-    expect(result.structuredContent).toMatchObject({ status: 'ok', mode: 'keyword_only', corpus_version: CORPUS_VERSION });
-    expect(result.structuredContent.results).toHaveLength(3);
-    expect(result.content[0].text.length).toBeLessThanOrEqual(5_600);
-    expect(result.content[0].text).toContain('검색 방식: 키워드만');
+    expect(result.structuredContent).toMatchObject({ product, corpus_version: CORPUS_VERSION });
+    expect(result.structuredContent.claims).toHaveLength(1);
+    expect(result.structuredContent.claims[0]).toMatchObject({ claim_text: '인체적용시험 보고서', status: 'ok', mode: 'keyword_only' });
+    expect(result.structuredContent.claims[0].results).toHaveLength(3);
+    expect(result.content[0].text.length).toBeLessThanOrEqual(5_500);
+    expect(result.content[0].text).toContain('키워드만');
   });
 
   it('uses semantic search when Workers AI is bound', async () => {
     const id = unit('지침_별표1_의약품오인_피부관련표현').chunkIds[0];
     const query = '흉터 자국을 없애 줘요';
-    const result = (await callTool('search_regulations', { query }, { ...env, AI: fakeAi({ [query]: { [id]: 0.8 } }) as unknown as Ai })).result;
-    expect(result.structuredContent.mode).toBe('hybrid');
-    expect(result.structuredContent.results[0]).toMatchObject({ id, vector_score: 0.8 });
-    expect(result.content[0].text).toContain('검색 방식: 의미+키워드');
+    const result = (await callTool('search_regulations', { claim_text: query, product }, { ...env, AI: fakeAi({ [query]: { [id]: 0.8 } }) as unknown as Ai })).result;
+    expect(result.structuredContent.claims[0].mode).toBe('hybrid');
+    expect(result.structuredContent.claims[0].results[0]).toMatchObject({ chunk_id: id, vector_score: 0.8 });
+    expect(result.content[0].text).toContain('의미+키워드');
   });
 
   it.each([
-    ['empty query', { query: ' ' }], ['unknown kind', { query: '보습', kinds: ['blog'] }],
-    ['too many results', { query: '보습', top_k: 9 }], ['extra field', { query: '보습', extra: 1 }],
-    ['too long', { query: '가'.repeat(301) }],
+    ['empty claim', { claim_text: ' ', product }], ['unknown kind', { claim_text: '보습', product, kinds: ['blog'] }],
+    ['too many results', { claim_text: '보습', product, top_k: 6 }], ['extra field', { claim_text: '보습', product, extra: 1 }],
+    ['too long', { claim_text: '가'.repeat(301), product }], ['missing product', { claim_text: '보습' }],
+    ['old query field', { query: '보습', product }],
   ])('rejects %s', async (_name, args) => {
     const response = await callTool('search_regulations', args, env);
     expect(response.error ?? response.result.isError).toBeTruthy();
