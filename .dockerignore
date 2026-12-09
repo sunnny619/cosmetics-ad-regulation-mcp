@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.github
+.wrangler
+coverage
+tests
+evals
+scripts
+*.log
+.env
+.env.*
+.dev.vars
+.dev.vars.*

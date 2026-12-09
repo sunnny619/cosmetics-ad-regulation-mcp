@@ -66,7 +66,32 @@ npm run dev:semantic   # staging 설정으로 실행. Workers AI를 쓰므로 `n
 
 로컬 설정(`wrangler.jsonc` 최상위)에는 일부러 `ai` 바인딩을 넣지 않았습니다. 넣으면 vitest가 Cloudflare 인증을 요구합니다. 테스트는 가짜 AI로 의미 검색 순위, 캐시, 실패 시 대체 동작을 확인합니다.
 
-## 배포
+## 플랫폼 배포 (MCP Server 배포 → Git 소스 빌드)
+
+공모전 플랫폼 안에 호스팅할 때는 이 방식을 씁니다. 저장소의 `Dockerfile`이 TypeScript를 Node 서버 파일 하나(`dist/server.mjs`)로 묶어 실행합니다. 같은 MCP 도구와 같은 검색 코드를 쓰고, 임베딩 연결만 다릅니다.
+
+| 입력칸 | 값 |
+| --- | --- |
+| 유형 | Git 소스 빌드 |
+| Git URL | `https://github.com/sunnny619/cosmetics-ad-regulation-mcp` |
+| 브랜치/ref | `main` |
+| Dockerfile 경로 | `Dockerfile` |
+| 저장소 인증 토큰(PAT) | 공개 저장소면 비움 |
+
+환경 변수(추가 옵션에서 설정):
+
+| 이름 | 필수 | 내용 |
+| --- | --- | --- |
+| `MCP_API_KEY` | 예 | `/mcp` Bearer 키(32~512자). 없으면 `/mcp`가 503을 돌려줍니다 |
+| `CLOUDFLARE_ACCOUNT_ID` | 의미 검색 시 | Cloudflare 계정 id(32자) |
+| `CLOUDFLARE_AI_API_TOKEN` | 의미 검색 시 | Workers AI Read 권한 토큰. 두 값이 있으면 Workers AI REST API로 bge-m3 의미 검색을 하고, 없거나 호출이 실패하면 키워드 검색만 합니다(`mode: keyword_only`) |
+| `PORT` | 아니오 | 기본 8080 |
+
+- 컨테이너는 `0.0.0.0:$PORT`에서 `POST /mcp`와 `GET /health`를 엽니다. 시작 로그에 `semantic_search`와 `mcp_auth_configured`가 찍히며 비밀값은 남기지 않습니다.
+- 의미 검색은 컨테이너에서 `api.cloudflare.com`으로 나가는 연결이 필요합니다. 플랫폼이 외부 연결을 막으면 키워드 검색으로 동작합니다. `/health`의 `semantic_search`는 설정 여부만 보여 주므로, 실제 동작은 검색 결과의 `mode`로 확인합니다.
+- 로컬에서 같은 방식으로 실행: `npm run build:node && MCP_API_KEY=… npm start`
+
+## Cloudflare Worker 배포
 
 1. GitHub → Settings → Environments → `staging`(그리고 `production`)
    - variable `CLOUDFLARE_ACCOUNT_ID`
@@ -113,7 +138,7 @@ MCP_URL=https://<worker 주소>/mcp npm run eval     # --top-k 8, --json 옵션 
 
 ## 빌더 연결 (A2 규정 검토 카드)
 
-- MCP 도구 카드 주소는 `https://<worker 주소>/mcp`, 헤더는 `Authorization: Bearer <MCP_API_KEY>`입니다. 도구 모드를 켭니다.
+- MCP 도구 카드 주소는 플랫폼 호스팅이면 `https://<slug>.<domain>/mcp`, Cloudflare Worker면 `https://<worker 주소>/mcp`입니다. 헤더는 `Authorization: Bearer <MCP_API_KEY>`이고 도구 모드를 켭니다.
 - 지시문 예시:
 
 ```text
@@ -130,7 +155,10 @@ MCP_URL=https://<worker 주소>/mcp npm run eval     # --top-k 8, --json 옵션 
 
 | 경로 | 내용 |
 | --- | --- |
-| `src/index.ts` | 라우팅(`/mcp`, `/health`), `Env` |
+| `src/index.ts` | 라우팅(`/mcp`, `/health`), `Env` (Cloudflare Worker 진입점) |
+| `src/node.ts` | 컨테이너용 Node 진입점(같은 핸들러, 환경 변수로 설정) |
+| `src/regulation/workers-ai-rest.ts` | 컨테이너에서 Workers AI를 REST API로 부르는 어댑터 |
+| `Dockerfile` | 플랫폼 Git 소스 빌드용 이미지 |
 | `src/mcp/server.ts` | MCP 도구 정의, 인증, Origin 검사 |
 | `src/regulation/semantic.ts` | bge-m3 임베딩, 코퍼스·질의 캐시, 코사인 점수 |
 | `src/regulation/keyword.ts` | BM25 키워드 검색 |
