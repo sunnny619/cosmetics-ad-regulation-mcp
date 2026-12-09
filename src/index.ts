@@ -7,6 +7,11 @@ export interface Env {
   MCP_API_KEY?: string;
   /** Workers AI (bge-m3 embeddings). Without it search answers from keywords only and says so. */
   AI?: Ai;
+  /**
+   * "platform": the hosting platform's gateway authenticates callers and is the only route to this container,
+   * so /mcp skips its own Bearer key and Origin checks. Any other value (or unset) keeps them (fail closed).
+   */
+  MCP_AUTH_MODE?: string;
 }
 
 const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -22,7 +27,7 @@ export default {
       if (path === '/mcp') {
         // Start embedding the corpus alongside the first request of a fresh isolate; later requests reuse it.
         if (env.AI && ctx) ctx.waitUntil(corpusEmbeddings(env.AI).then(() => undefined, () => undefined));
-        return await handleMcpRequest(request, env.MCP_API_KEY, { ai: env.AI });
+        return await handleMcpRequest(request, env.MCP_API_KEY, { ai: env.AI }, { gatewayAuth: env.MCP_AUTH_MODE === 'platform' });
       }
       if (path === '/health' || path === '/') {
         if (request.method !== 'GET') return json({ error: { code: 'METHOD_NOT_ALLOWED', message: 'GET 요청을 사용해 주세요.' } }, 405, { Allow: 'GET' });

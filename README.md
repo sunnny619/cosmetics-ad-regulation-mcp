@@ -77,17 +77,19 @@ npm run dev:semantic   # staging 설정으로 실행. Workers AI를 쓰므로 `n
 | 브랜치/ref | `main` |
 | Dockerfile 경로 | `Dockerfile` |
 | 저장소 인증 토큰(PAT) | 공개 저장소면 비움 |
+| 컨테이너 포트 | `8000` (8080은 플랫폼이 예약) |
 
 환경 변수(추가 옵션에서 설정):
 
 | 이름 | 필수 | 내용 |
 | --- | --- | --- |
-| `MCP_API_KEY` | 예 | `/mcp` Bearer 키(32~512자). 없으면 `/mcp`가 503을 돌려줍니다 |
+| `MCP_API_KEY` | `MCP_AUTH_MODE` 미설정 시 예 | `/mcp` Bearer 키(32~512자). 없으면 `/mcp`가 503을 돌려줍니다 |
+| `MCP_AUTH_MODE` | 아니오 | `platform`(소문자 정확히)이면 플랫폼 게이트웨이가 인증한다고 보고 서버 자체의 Bearer 키·Origin 검사를 건너뜁니다. 게이트웨이를 거치지 않고 컨테이너에 직접 닿을 수 있는 환경에서는 쓰지 마세요. 다른 값이거나 없으면 키 검사를 유지합니다 |
 | `CLOUDFLARE_ACCOUNT_ID` | 의미 검색 시 | Cloudflare 계정 id(32자) |
 | `CLOUDFLARE_AI_API_TOKEN` | 의미 검색 시 | Workers AI Read 권한 토큰. 두 값이 있으면 Workers AI REST API로 bge-m3 의미 검색을 하고, 없거나 호출이 실패하면 키워드 검색만 합니다(`mode: keyword_only`) |
-| `PORT` | 아니오 | 기본 8080 |
+| `MCP_PORT` | 아니오 | 기본 8000. `PORT`보다 우선해서, 플랫폼이 `PORT=8080`을 넣어도 8000을 유지합니다 |
 
-- 컨테이너는 `0.0.0.0:$PORT`에서 `POST /mcp`와 `GET /health`를 엽니다. 시작 로그에 `semantic_search`와 `mcp_auth_configured`가 찍히며 비밀값은 남기지 않습니다.
+- 컨테이너는 `0.0.0.0:$MCP_PORT`(기본 8000)에서 `POST /mcp`와 `GET /health`를 엽니다. 시작 로그에 `semantic_search`와 `auth`(`platform_gateway` / `bearer_key` / `missing_key_requests_rejected`)가 찍히며 비밀값은 남기지 않습니다.
 - 의미 검색은 컨테이너에서 `api.cloudflare.com`으로 나가는 연결이 필요합니다. 플랫폼이 외부 연결을 막으면 키워드 검색으로 동작합니다. `/health`의 `semantic_search`는 설정 여부만 보여 주므로, 실제 동작은 검색 결과의 `mode`로 확인합니다.
 - 로컬에서 같은 방식으로 실행: `npm run build:node && MCP_API_KEY=… npm start`
 

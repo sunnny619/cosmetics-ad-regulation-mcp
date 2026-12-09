@@ -54,6 +54,23 @@ describe('MCP connection', () => {
     expect(await response.text()).not.toContain(mcpKey);
   });
 
+  it('lets the platform gateway authenticate when MCP_AUTH_MODE is platform', async () => {
+    const gatewayEnv: Env = { ...env, MCP_API_KEY: undefined, MCP_AUTH_MODE: 'platform' };
+    const request = rpc('tools/list');
+    request.headers.delete('Authorization');
+    request.headers.set('Origin', 'https://builder.example');
+    const response = await worker.fetch(request, gatewayEnv);
+    expect(response.status).toBe(200);
+    expect((await message(response)).result.tools.length).toBe(4);
+  });
+
+  it.each([undefined, 'none', 'PLATFORM'])('keeps its own key check for any other MCP_AUTH_MODE: %s', async (mode) => {
+    const request = rpc('tools/list');
+    request.headers.delete('Authorization');
+    const response = await worker.fetch(request, { ...env, MCP_AUTH_MODE: mode });
+    expect(response.status).toBe(401);
+  });
+
   it.each(['https://untrusted.example', 'null', 'https://example.test.attacker.example'])('rejects a foreign Origin: %s', async (origin) => {
     const request = rpc('tools/list');
     request.headers.set('Origin', origin);
