@@ -229,6 +229,46 @@ describe('legal basis', () => {
   });
 });
 
+describe('related clauses (참조)', () => {
+  const fixed = (ids: string[]) => async () => ({
+    status: 'ok' as const, mode: 'keyword_only' as const, corpus_version: CORPUS_VERSION, limitations: [],
+    results: ids.map((id) => ({ ...REGULATION_CHUNKS.find((chunk) => chunk.id === id)!, id, matched_by: ['keyword' as const], vector_score: null, score: 1 })),
+  }) as unknown as SearchOutcome;
+  const functional = unit('지침_별표1_기능성오인');
+  const disease = unit('지침_별표1_의약품오인_질병의학적효능');
+  const exception = unit('지침_별표2_실증대상_1_기능성자료');
+  const textFor = async (claim: string, ids: string[]) => formatClaims(await searchClaims(claimsOf([claim]), {}, { search: fixed(ids) })).text;
+
+  it('resolves every 참조 to another clause and keeps it out of the embedded and keyword-indexed text', () => {
+    const withRefs = REGULATION_CHUNKS.filter((chunk) => chunk.refs.length > 0);
+    expect(withRefs.length).toBeGreaterThan(0);
+    for (const chunk of withRefs) {
+      for (const ref of chunk.refs) {
+        expect(REGULATION_UNITS.find((candidate) => candidate.unitId === ref.unitId)?.unit).toBe(ref.unit);
+        expect(ref.unitId).not.toBe(chunk.unitId);
+        expect(embeddingText(chunk)).not.toContain(ref.note);
+      }
+    }
+  });
+
+  it('points from 기능성 오인 to 의약품 오인 when a 기미 claim did not find it, once per clause', async () => {
+    const text = await textFor('주근깨가 옅어지는 화이트닝 세럼', [functional.chunkIds[0], exception.chunkIds[0]]);
+    expect(text.match(new RegExp(`참조 → ${disease.unitId} `, 'g'))).toHaveLength(1);
+    expect(text).toContain('[별표 2] 1.에 해당하는 표현만 예외');
+  });
+
+  it('points from 의약품 오인 back to the 별표 2 exception', async () => {
+    expect(await textFor('기미 개선 크림', [disease.chunkIds[0]])).toContain(`참조 → ${exception.unitId} `);
+  });
+
+  it('adds nothing when the related clause is already a result or the claim has no trigger word', async () => {
+    expect(await textFor('기미 개선 크림', [functional.chunkIds[0], disease.chunkIds[0], exception.chunkIds[0]])).not.toContain('참조 →');
+    // 잡티 and 미백 alone are not 의약품 오인: makeup and functional claims must not pick up the pointer.
+    expect(await textFor('잡티를 커버해 화사하게 톤업', [functional.chunkIds[0]])).not.toContain('참조 →');
+    expect(await textFor('미백 화이트닝 크림', [functional.chunkIds[0], exception.chunkIds[0]])).not.toContain('참조 →');
+  });
+});
+
 describe('getRegulation', () => {
   it('returns the whole clause for a unit or chunk id and nothing for an unknown id', () => {
     const law14 = unit('화장품법_제14조_표시광고_실증');

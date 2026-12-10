@@ -18,6 +18,14 @@ export interface RegulationUnit {
   chunkIds: string[];
 }
 
+/** A pointer from one clause to a related one, e.g. 기능성 오인 → 의약품 오인(기미·주근깨). Not searched. */
+export interface RegulationRef {
+  terms: string[];
+  unit: string;
+  unitId: string;
+  note: string;
+}
+
 /** One paragraph of a clause file; the unit of embedding and retrieval. */
 export interface RegulationChunk {
   id: string;
@@ -36,6 +44,8 @@ export interface RegulationChunk {
   aliases: string[];
   /** Provisions and sanctions that may apply if the expression is used ("근거:" lines); shown, not searched. */
   legalBasis: string[];
+  /** Related clauses ("참조:" lines): shown when the claim has one of the terms and the clause is not in the results. */
+  refs: RegulationRef[];
   /** e.g. 화장품 표시·광고 관리 지침 */
   sourceTitle: string;
   /** e.g. 제14조(표시ㆍ광고 내용의 실증 등), [별표 1] 의약품 오인-피부 관련 표현 */

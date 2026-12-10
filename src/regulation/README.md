@@ -18,6 +18,7 @@
 | `effectiveTo` | 확인한 종료일이 없어 모두 `null` |
 | `aliases` | `검색어:` 줄. 검색에만 씀 |
 | `legalBasis` | `근거:` 줄. 결과의 `legal_basis`로 나가고 검색에는 쓰지 않음 |
+| `refs` | `참조:` 줄. 관련 조항(파일명 → `unitId`)과 설명. 문구에 참조 단어가 있고 그 조항이 결과에 없을 때 텍스트에 `참조 →` 줄로 나감. 검색에는 쓰지 않음 |
 
 | 자료 | `effectiveFrom` | `dateBasis` | 일괄 검색 `limitations` |
 | --- | --- | --- | --- |

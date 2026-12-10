@@ -247,6 +247,27 @@ function joinItems(chosen: Item[], budget: number): string {
   return text.length <= budget ? text : `${text.slice(0, budget - 1)}…`;
 }
 
+/**
+ * Pointers ("참조:" lines) from the shown results to related clauses the search left out, e.g. 기능성 오인 →
+ * 의약품 오인 for 기미. Only when the claim contains one of the ref's terms, once per target clause.
+ */
+function refLines(claim: ClaimOutcome, level: Level): string[] {
+  const results = claim.results.slice(0, level.maxResults);
+  const present = new Set(results.map((result) => byId.get(result.chunk_id)?.unitId));
+  const text = claim.claim_text.normalize('NFKC');
+  const out: string[] = [];
+  for (const result of results) {
+    for (const ref of byId.get(result.chunk_id)?.refs ?? []) {
+      if (present.has(ref.unitId) || !ref.terms.some((term) => text.includes(term))) continue;
+      present.add(ref.unitId);
+      const target = byId.get(`${ref.unitId}-p1`);
+      const where = target ? ` ${KIND_SHORT[target.kind]} · ${target.section}` : '';
+      out.push(`  참조 → ${ref.unitId}${where}: ${ref.note}`);
+    }
+  }
+  return out;
+}
+
 function render(outcome: RegulationSearchOutcome, level: Level): string {
   const budget = level.excerpt;
   const { product } = outcome;
@@ -311,6 +332,7 @@ function render(outcome: RegulationSearchOutcome, level: Level): string {
       if (fresh.length > 0) lines.push(`  ${shownBefore ? '(추가) ' : ''}${joinItems(fresh, budget)}`);
       else if (shownBefore) lines.push(`  발췌는 ${seen.label} 참고`);
     });
+    lines.push(...refLines(claim, level));
   });
 
   // Provisions, notes and any shortening notice come before the claims: if a client still cuts the text, only the

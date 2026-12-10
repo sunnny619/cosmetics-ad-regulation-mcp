@@ -17,14 +17,25 @@ const ALIAS_PREFIX = '검색어:';
 //   Write aliases from the clause itself, never from evaluation queries.
 // - "근거: …" is the provision and sanction that may apply if the expression is used. Shown with results and kept out
 //   of embeddings and keyword search (every violation clause shares those article numbers).
+// - "참조: a · b → <다른 조항 파일명> | 설명" points to a related clause. When a claim contains a or b and that clause
+//   is not among its results, the result text adds the pointer. Shown only, never searched. Trigger words must come
+//   from regulation wording (either clause or its aliases), never from evaluation queries.
 const BASIS_PREFIX = '근거:';
-function splitMeta(lines) {
+const REF_PREFIX = '참조:';
+const REF_LINE = /^(.+?)\s*→\s*(\S+)\s*\|\s*(.+)$/;
+function splitMeta(lines, file) {
   const aliases = [];
   const legalBasis = [];
+  const refs = [];
   const rest = [];
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed.startsWith(ALIAS_PREFIX)) {
+    if (trimmed.startsWith(REF_PREFIX)) {
+      const match = trimmed.slice(REF_PREFIX.length).trim().match(REF_LINE);
+      if (!match) throw new Error(`${file}: 참조 줄은 "참조: 단어 · 단어 → 조항파일명 | 설명" 형식이어야 합니다.`);
+      const terms = match[1].split(/[·,]/).map((term) => term.trim()).filter(Boolean);
+      refs.push({ terms, unit: match[2], unitId: '', note: match[3].trim() });
+    } else if (trimmed.startsWith(ALIAS_PREFIX)) {
       aliases.push(...trimmed.slice(ALIAS_PREFIX.length).split(/[·,]/).map((alias) => alias.trim()).filter(Boolean));
     } else if (trimmed.startsWith(BASIS_PREFIX)) {
       legalBasis.push(trimmed.slice(BASIS_PREFIX.length).trim());
@@ -32,7 +43,7 @@ function splitMeta(lines) {
       rest.push(line);
     }
   }
-  return { aliases, legalBasis, rest };
+  return { aliases, legalBasis, refs, rest };
 }
 
 
@@ -122,7 +133,7 @@ files.forEach((file, index) => {
   parts.forEach((part, partIndex) => {
     const [headerLine, ...lines] = part.split('\n');
     const header = parseHeader(headerLine, file);
-    const { aliases, legalBasis, rest: body } = splitMeta(lines);
+    const { aliases, legalBasis, refs, rest: body } = splitMeta(lines, file);
     const text = body.join('\n').trim();
     // Bound what is embedded (header, aliases, text); legal basis lines are not embedded.
     const embedded = headerLine.length + aliases.join(', ').length + text.length;
@@ -132,7 +143,7 @@ files.forEach((file, index) => {
     chunks.push({
       id, unitId, unit, kind: kindOf(unit), part: partIndex + 1, parts: parts.length,
       title: header.title, edition: header.edition, sourceUrl: header.sourceUrl, notes: header.notes,
-      header: headerLine.slice(1, -1), text, aliases, legalBasis,
+      header: headerLine.slice(1, -1), text, aliases, legalBasis, refs,
     });
   });
   // Legal basis is written once per clause; every part of the clause carries it.
@@ -141,6 +152,21 @@ files.forEach((file, index) => {
   for (const chunk of unitChunks) chunk.legalBasis = unitBasis;
   units.push({ unitId, unit, kind: kindOf(unit), title: chunks.at(-1).title, chunkIds });
 });
+
+// 참조 lines name a clause file; resolve it to its unit id, and check every trigger word is regulation wording:
+// found in the clause, its aliases or the clause it points to.
+const unitIds = new Map(units.map((unit) => [unit.unit, unit.unitId]));
+for (const chunk of chunks) {
+  for (const ref of chunk.refs) {
+    const target = unitIds.get(ref.unit);
+    if (!target) throw new Error(`${chunk.unit}: 참조한 조항 ${ref.unit}이(가) 없습니다.`);
+    if (target === chunk.unitId) throw new Error(`${chunk.unit}: 자기 자신을 참조할 수 없습니다.`);
+    const targetText = chunks.filter((other) => other.unitId === target).map((other) => other.text).join('\n');
+    const missing = ref.terms.filter((term) => !chunk.text.includes(term) && !chunk.aliases.includes(term) && !targetText.includes(term));
+    if (missing.length > 0) throw new Error(`${chunk.unit}: 참조 단어 ${missing.join(', ')}이(가) 두 조항 본문과 검색어에 없습니다.`);
+    ref.unitId = target;
+  }
+}
 
 // Act number → 시행일, from every header that states both.
 const actDates = new Map();

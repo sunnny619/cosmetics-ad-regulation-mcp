@@ -2,7 +2,7 @@
 // node scripts/build-regulation-corpus.mjs 를 실행하세요.
 import type { RegulationChunk, RegulationUnit } from './types';
 
-export const CORPUS_VERSION = "7f8a8076adf0cb0a";
+export const CORPUS_VERSION = "5b41adf8f5207936";
 
 export const REGULATION_UNITS: readonly RegulationUnit[] = [
   {
@@ -483,6 +483,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "옥외 광고"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 5] 화장품 표시ㆍ광고의 범위 및 준수사항 제1호(화장품 광고의 매체 또는 수단)",
     "effectiveFrom": "2026-11-27",
@@ -524,6 +525,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제2호(기능성화장품 오인) · 시행규칙 별표 5 제2호나목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 5] 제2호 가목·나목(의약품 오인, 기능성화장품 오인)",
     "effectiveFrom": "2026-11-27",
@@ -563,6 +565,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인) · 시행규칙 별표 5 제2호다목(전문가 지정·공인·추천) → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 5] 제2호 다목(의사·약사 등 전문가의 지정·추천·사용 표현)",
     "effectiveFrom": "2026-11-27",
@@ -602,6 +605,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제4호(인공지능 생성 가상 전문가 광고) · 시행규칙 별표 5 제2호라목 → 처분: 시행규칙 별표 7 제2호더목3) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 5] 제2호 라목(인공지능 생성 가상 전문가 광고)",
     "effectiveFrom": "2026-11-27",
@@ -641,6 +645,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조 · 시행규칙 별표 5 제2호마목(국내·외국제품 오인)·바목(기술제휴)·사목(경쟁상품 비교) → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 5] 제2호 마목·바목·사목(국내·외국제품 오인, 기술제휴, 비교·최고·최상 표현)",
     "effectiveFrom": "2026-11-27",
@@ -680,6 +685,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인) · 시행규칙 별표 5 제2호아목(사실과 다른 광고)·자목(객관적으로 확인되지 않은 품질·효능, 화장품 범위 일탈) → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 5] 제2호 아목·자목(사실과 다른 광고, 객관적으로 확인되지 않은 품질·효능, 화장품 범위 일탈)",
     "effectiveFrom": "2026-11-27",
@@ -717,6 +723,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조 · 시행규칙 별표 5 제2호타목(다른 제품 비방) → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 5] 제2호 차목·카목·타목(저속·혐오 표현, 국제적 멸종위기종, 타 제품 비방)",
     "effectiveFrom": "2026-11-27",
@@ -751,6 +758,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "3차 위반"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 7] 행정처분의 기준 제2호(개별기준) 더목·러목",
     "effectiveFrom": "2026-11-27",
@@ -781,6 +789,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "과징금"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "[별표 7] 행정처분의 기준 제1호(일반기준) 다목·자목 발췌",
     "effectiveFrom": "2026-11-27",
@@ -807,6 +816,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "준수사항"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "제22조(표시ㆍ광고의 범위 등)",
     "effectiveFrom": "2026-11-27",
@@ -837,6 +847,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "제23조(표시ㆍ광고 실증의 대상 등)",
     "effectiveFrom": "2026-11-27",
@@ -862,6 +873,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품법 시행규칙",
     "section": "제23조(표시ㆍ광고 실증의 대상 등)",
     "effectiveFrom": "2026-11-27",
@@ -887,6 +899,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "효능 입증 자료"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "[별표] 표시·광고에 따른 실증자료(제3조제1항 단서 관련)",
     "effectiveFrom": "2027-11-11",
@@ -913,6 +926,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "인체 외 시험 정의"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제1조(목적)·제2조(정의)",
     "effectiveFrom": "2027-11-11",
@@ -942,6 +956,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제3조(실증자료)",
     "effectiveFrom": "2027-11-11",
@@ -965,6 +980,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제3조(실증자료)",
     "effectiveFrom": "2027-11-11",
@@ -992,6 +1008,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "공인 시험"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제4조(시험 결과의 요건) 제1호 공통사항",
     "effectiveFrom": "2027-11-11",
@@ -1020,6 +1037,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "시험 기준"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제4조 제2호 가목(인체 적용시험 실시 기준)",
     "effectiveFrom": "2027-11-11",
@@ -1041,6 +1059,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "text": "6) 피험자에게 동의를 얻기 위한 동의서 서식은 시험에 관한 모든 정보(시험의 목적, 피험자에게 예상되는 위험이나 불편, 피험자가 피해를 입었을 경우 주어질 보상이나 치료방법, 피험자가 시험에 참여함으로써 받게 될 금전적 보상이 있는 경우 예상금액 등)를 포함하여야 한다.\n7) 인체 적용시험용 화장품은 안전성이 충분히 확보되어야 한다.\n8) 인체 적용시험은 피험자의 인체 적용시험 참여 이유가 타당한지 검토ㆍ평가하는 등 피험자의 권리ㆍ안전ㆍ복지를 보호할 수 있도록 실시되어야 한다.\n9) 인체 적용시험은 피험자의 선정ㆍ탈락기준을 정하고 그 기준에 따라 피험자를 선정하고 시험을 진행해야 한다.",
     "aliases": [],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제4조 제2호 가목(인체 적용시험 실시 기준)",
     "effectiveFrom": "2027-11-11",
@@ -1066,6 +1085,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "보고서 기재 사항"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제4조 제2호 나목(인체 적용시험 최종시험결과보고서 포함 사항)",
     "effectiveFrom": "2027-11-11",
@@ -1087,6 +1107,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "text": "8) 시험방법\n가) 시험 및 대조물질 적용방법(대조물질이 있는 경우에 한함)\n나) 적용량 또는 농도, 적용 횟수, 시간 및 범위, 사용제한\n다) 사용장비 및 시약\n라) 시험의 순서, 모든 방법, 검사 및 관찰, 사용된 통계학적 방법\n마) 평가방법과 시험목적 사이 연관성, 새로운 방법일 경우 이 연관성을 확인할 수 있는 근거자료\n9) 시험결과\n가) 시험결과의 요약\n나) 시험계획서에 제시된 관련 정보 및 자료\n다) 통계학적 유의성 결정 및 계산과정을 포함한 결과\n라) 결과의 평가와 고찰, 결론\n10) 부작용 발생 및 조치내역\n가) 부작용 등 발생사례\n나) 부작용 발생에 따른 치료 및 보상 등 조치내역",
     "aliases": [],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제4조 제2호 나목(인체 적용시험 최종시험결과보고서 포함 사항)",
     "effectiveFrom": "2027-11-11",
@@ -1114,6 +1135,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "시험관 시험"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제4조 제3호(인체 외 시험 자료)",
     "effectiveFrom": "2027-11-11",
@@ -1135,6 +1157,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "text": "7) 시험재료와 시험방법\n가) 시험계 선정사유\n나) 시험계의 특성 (예 ; 종류, 계통, 공급원, 수량, 그 밖의 필요한 정보)\n다) 처리방법과 그 선택이유\n라) 처리용량 또는 농도, 처리횟수, 처리 또는 적용기간\n마) 시험의 순서, 모든 방법, 검사 및 관찰, 사용된 통계학적방법을 포함하여 시험계획과 관련된 상세한 정보\n바) 사용 장비 및 시약\n8) 시험결과\n가) 시험결과의 요약\n나) 시험계획서에 제시된 관련 정보 및 자료\n다) 통계학적 유의성 결정 및 계산과정을 포함한 결과\n라) 결과의 평가와 고찰, 결론",
     "aliases": [],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제4조 제3호(인체 외 시험 자료)",
     "effectiveFrom": "2027-11-11",
@@ -1162,6 +1185,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "표본"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 실증에 관한 규정",
     "section": "제5조(조사 결과의 요건)",
     "effectiveFrom": "2027-11-11",
@@ -1193,6 +1217,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인; 지침 원문 표기 \"제4호\"는 2026. 5. 26. 법 개정 전 번호)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 금지표현-그 밖의 기타 표현",
     "effectiveFrom": "2026-11-30",
@@ -1231,6 +1256,18 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "화장품법 제13조제1항제2호(기능성화장품 오인) · 시행규칙 별표 5 제2호나목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
+    ],
+    "refs": [
+      {
+        "terms": [
+          "기미",
+          "주근깨",
+          "과색소침착"
+        ],
+        "unit": "지침_별표1_의약품오인_질병의학적효능",
+        "unitId": "r024",
+        "note": "기미·주근깨(과색소침착증)는 [별표 1] 의약품 오인 금지표현에도 있습니다. [별표 2] 1.에 해당하는 표현만 예외입니다."
+      }
     ],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 기능성화장품 오인-기능성 관련 표현, 원료 관련 표현",
@@ -1271,6 +1308,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제1호(의약품 오인) · 시행규칙 별표 5 제2호가목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 의약품 오인-모발 관련 표현, 생리활성 관련",
     "effectiveFrom": "2026-11-30",
@@ -1306,6 +1344,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제1호(의약품 오인) · 시행규칙 별표 5 제2호가목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 의약품 오인-신체 개선 표현, 원료 관련 표현, 기타",
     "effectiveFrom": "2026-11-30",
@@ -1330,6 +1369,9 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "aliases": [
       "질병",
       "치료",
+      "기미",
+      "주근깨",
+      "과색소침착",
       "염증",
       "통증",
       "아토피",
@@ -1342,6 +1384,18 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "화장품법 제13조제1항제1호(의약품 오인) · 시행규칙 별표 5 제2호가목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
+    ],
+    "refs": [
+      {
+        "terms": [
+          "기미",
+          "주근깨",
+          "과색소침착"
+        ],
+        "unit": "지침_별표2_실증대상_1_기능성자료",
+        "unitId": "r031",
+        "note": "기미·주근깨의 예외인 [별표 2] 1.은 \"기미, 주근깨 완화에 도움\" 표현이며 미백 기능성화장품 심사(보고) 자료로 입증합니다."
+      }
     ],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 의약품 오인-질병을 진단·치료·경감·처치 또는 예방, 의학적 효능·효과 관련",
@@ -1386,6 +1440,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제1호(의약품 오인) · 시행규칙 별표 5 제2호가목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 의약품 오인-피부 관련 표현",
     "effectiveFrom": "2026-11-30",
@@ -1415,6 +1470,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인; 지침 원문 표기 \"제4호\"는 2026. 5. 26. 법 개정 전 번호)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 금지표현-인체 유래 성분 관련 표현",
     "effectiveFrom": "2026-11-30",
@@ -1447,6 +1503,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인; 지침 원문 표기 \"제4호\"는 2026. 5. 26. 법 개정 전 번호) · 시행규칙 별표 5 제2호차목(저속·혐오)·아목(사실과 다른 광고) → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 금지표현-저속하거나 혐오감을 줄 수 있는 표현, 사실과 다르거나 소비자가 사실로 오인할 수 있는 표현",
     "effectiveFrom": "2026-11-30",
@@ -1481,6 +1538,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인; 지침 원문 표기 \"제4호\"는 2026. 5. 26. 법 개정 전 번호) · 시행규칙 별표 5 제2호다목 → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 금지표현-특정인 또는 기관의 지정, 공인 관련",
     "effectiveFrom": "2026-11-30",
@@ -1520,6 +1578,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인; 지침 원문 표기 \"제4호\"는 2026. 5. 26. 법 개정 전 번호) · 시행규칙 별표 5 제2호자목 → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 1] 금지표현-화장품의 범위를 벗어나는 광고",
     "effectiveFrom": "2026-11-30",
@@ -1552,6 +1611,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 2] 화장품 표시·광고 주요 실증대상 1. 「화장품 표시·광고 실증에 관한 규정」 별표 등에 따른 표현(인체 적용시험 등)",
     "effectiveFrom": "2026-11-30",
@@ -1581,6 +1641,18 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     ],
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
+    ],
+    "refs": [
+      {
+        "terms": [
+          "기미",
+          "주근깨",
+          "과색소침착"
+        ],
+        "unit": "지침_별표1_의약품오인_질병의학적효능",
+        "unitId": "r024",
+        "note": "기미·주근깨(과색소침착증)는 [별표 1] 의약품 오인 금지표현에도 있습니다. [별표 2] 1.에 해당하는 표현만 예외입니다."
+      }
     ],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 2] 화장품 표시·광고 주요 실증대상 1. 고시 별표 등에 따른 표현(기능성화장품 자료로 입증)",
@@ -1617,6 +1689,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 2] 화장품 표시·광고 주요 실증대상 2. 효능·효과·품질에 관한 내용",
     "effectiveFrom": "2026-11-30",
@@ -1647,6 +1720,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "[별표 2] 3. ISO 천연·유기농 지수 표시·광고 및 III. 주의사항 제8호",
     "effectiveFrom": "2026-11-30",
@@ -1672,6 +1746,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "표시 광고 지침"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "I. 목적, II. 적용 범위 및 기준",
     "effectiveFrom": "2026-11-30",
@@ -1699,6 +1774,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "온라인 광고 제목"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "III. 주의사항 제2호·제4호·제6호·제7호 발췌(외국어 표현, 전체 인상, 온라인 광고 제목)",
     "effectiveFrom": "2026-11-30",
@@ -1726,6 +1802,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "퍼센트 표시"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 표시·광고 관리 지침",
     "section": "III. 주의사항 제9호·제10호(추출물 함량, 원료 함량·농도 표시)",
     "effectiveFrom": "2026-11-30",
@@ -1755,6 +1832,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제2호(기능성화장품 오인) · 시행규칙 별표 5 제2호나목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 광고 위반 행정처분 사례",
     "section": "기능성화장품으로 잘못 인식할 우려 또는 심사결과와 다른 광고(법 제13조제1항제2호, 별표 5 제2호 나목)",
     "effectiveFrom": null,
@@ -1784,6 +1862,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인) · 시행규칙 별표 5 제2호아목(사실과 다른 광고)·자목(객관적으로 확인되지 않은 품질·효능, 화장품 범위 일탈) → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 광고 위반 행정처분 사례",
     "section": "경쟁상품 비교(처분 당시 별표 5 제2호 바목 = 현행 사목), 화장품 범위 일탈(처분 당시 아목 = 현행 자목)",
     "effectiveFrom": null,
@@ -1812,6 +1891,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인) · 시행규칙 별표 5 제2호아목(사실과 다른 광고)·자목(객관적으로 확인되지 않은 품질·효능, 화장품 범위 일탈) → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 광고 위반 행정처분 사례",
     "section": "사실과 다르거나 부분적으로 사실이라도 전체적으로 소비자가 잘못 인식할 우려(처분 당시 법 제13조제1항제4호, 별표 5 제2호 사목 = 현행 제5호, 아목)",
     "effectiveFrom": null,
@@ -1840,6 +1920,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제1호(의약품 오인) · 시행규칙 별표 5 제2호가목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 광고 위반 행정처분 사례",
     "section": "의약품으로 잘못 인식할 우려(법 제13조제1항제1호, 별표 5 제2호 가목)",
     "effectiveFrom": null,
@@ -1864,6 +1945,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제1호(의약품 오인) · 시행규칙 별표 5 제2호가목 → 처분: 시행규칙 별표 7 제2호더목1) 광고업무정지 1차 3개월·2차 6개월·3차 9개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 광고 위반 행정처분 사례",
     "section": "의약품으로 잘못 인식할 우려(법 제13조제1항제1호, 별표 5 제2호 가목)",
     "effectiveFrom": null,
@@ -1891,6 +1973,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "화장품법 제13조제1항제5호(소비자 오인) · 시행규칙 별표 5 제2호다목(전문가 지정·공인·추천) → 처분: 시행규칙 별표 7 제2호더목2) 광고업무정지 1차 2개월·2차 4개월·3차 6개월·4차 이상 12개월(표시 위반은 판매업무정지)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품 광고 위반 행정처분 사례",
     "section": "의사·약사·의료기관 등 의·약 전문가의 지정·공인·추천·사용 표현 또는 암시(별표 5 제2호 다목)",
     "effectiveFrom": null,
@@ -1916,6 +1999,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "가장 많은 위반"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품 광고 위반 행정처분 사례",
     "section": "의약품안전나라 행정처분정보(화장품) 공개목록 집계",
     "effectiveFrom": null,
@@ -1950,6 +2034,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "처분: 위반한 시행규칙 별표 5 제2호 목에 따라 별표 7 제2호더목1)~3) (광고업무정지 1차 2~3개월부터)",
       "벌칙: 화장품법 제37조제1항 — 제13조 위반 시 1년 이하의 징역 또는 1천만원 이하의 벌금"
     ],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제13조(부당한 표시ㆍ광고 행위 등의 금지)",
     "effectiveFrom": "2026-11-27",
@@ -1980,6 +2065,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제14조(표시ㆍ광고 내용의 실증 등)",
     "effectiveFrom": "2026-11-27",
@@ -2005,6 +2091,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "legalBasis": [
       "실증: 화장품법 제14조 — 요청받은 날부터 15일 이내 실증자료 제출(제3항), 내지 않고 광고를 계속하면 광고 중지명령(제4항). 중지명령 위반 시 시행규칙 별표 7 제2호러목 판매업무정지 1차 3개월·2차 6개월·3차 12개월, 법 제37조제1항 벌칙"
     ],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제14조(표시ㆍ광고 내용의 실증 등)",
     "effectiveFrom": "2026-11-27",
@@ -2033,6 +2120,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "행정처분 근거"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제24조(등록의 취소 등) 제1항 본문·제10호·제2항 발췌",
     "effectiveFrom": "2026-11-27",
@@ -2061,6 +2149,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "명단 공개"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제28조의2(위반사실의 공표)",
     "effectiveFrom": "2026-11-27",
@@ -2089,6 +2178,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "용어 정의"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제2조(정의) 제1호·제2호·제8호·제9호 발췌",
     "effectiveFrom": "2026-11-27",
@@ -2118,6 +2208,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "처벌 수위"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제37조(벌칙)",
     "effectiveFrom": "2026-11-27",
@@ -2146,6 +2237,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
       "식약처 심사"
     ],
     "legalBasis": [],
+    "refs": [],
     "sourceTitle": "화장품법",
     "section": "제4조(기능성화장품의 심사 등)",
     "effectiveFrom": "2026-11-27",
