@@ -261,11 +261,24 @@ describe('related clauses (참조)', () => {
     expect(await textFor('기미 개선 크림', [disease.chunkIds[0]])).toContain(`참조 → ${exception.unitId} `);
   });
 
-  it('adds nothing when the related clause is already a result or the claim has no trigger word', async () => {
-    expect(await textFor('기미 개선 크림', [functional.chunkIds[0], disease.chunkIds[0], exception.chunkIds[0]])).not.toContain('참조 →');
+  it('still states the condition once when the related clauses are already results, naming the result', async () => {
+    const text = await textFor('기미 3주 만에 연해짐', [functional.chunkIds[0], exception.chunkIds[0], disease.chunkIds[0]]);
+    expect(text.match(/참조 →/g)).toHaveLength(1);
+    expect(text).toContain(`참조 → ${disease.unitId} (결과 1-3): `);
+    expect(text).toContain('심사(보고)를 받지 않은 제품에는 예외가 적용되지 않습니다');
+  });
+
+  it('prefers a pointer to a clause the search left out', async () => {
+    // 의약품 오인 points to 별표 2 1. (left out); 기능성 오인 points to 의약품 오인 (a result). One line, to 별표 2 1.
+    const text = await textFor('기미 개선 크림', [disease.chunkIds[0], functional.chunkIds[0]]);
+    expect(text.match(/참조 →/g)).toHaveLength(1);
+    expect(text).toContain(`참조 → ${exception.unitId} 관리지침`);
+  });
+
+  it('adds nothing when the claim has no trigger word', async () => {
     // 잡티 and 미백 alone are not 의약품 오인: makeup and functional claims must not pick up the pointer.
     expect(await textFor('잡티를 커버해 화사하게 톤업', [functional.chunkIds[0]])).not.toContain('참조 →');
-    expect(await textFor('미백 화이트닝 크림', [functional.chunkIds[0], exception.chunkIds[0]])).not.toContain('참조 →');
+    expect(await textFor('미백 화이트닝 크림', [functional.chunkIds[0], exception.chunkIds[0], disease.chunkIds[0]])).not.toContain('참조 →');
   });
 });
 

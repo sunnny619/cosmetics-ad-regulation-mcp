@@ -3,7 +3,7 @@ import { CORPUS_VERSION, REGULATION_CHUNKS } from './corpus.generated';
 import { CASE_NUMBERING_NOTE, normalizeQuery, searchRegulations, type SearchBindings, type SearchOutcome } from './search';
 import { tokenize } from './keyword';
 import { EMBEDDING_BATCH, prefetchQueryEmbeddings } from './semantic';
-import type { RegulationChunk, RegulationKind } from './types';
+import type { RegulationChunk, RegulationKind, RegulationRef } from './types';
 
 // One input/output contract for search_regulations (one claim) and search_regulations_batch (any number of claims):
 // both run the same hybrid search per claim and answer { product, corpus_version, claims[] }. Every claim is answered;
@@ -248,24 +248,34 @@ function joinItems(chosen: Item[], budget: number): string {
 }
 
 /**
- * Pointers ("참조:" lines) from the shown results to related clauses the search left out, e.g. 기능성 오인 →
- * 의약품 오인 for 기미. Only when the claim contains one of the ref's terms, once per target clause.
+ * Pointers ("참조:" lines) to related clauses, e.g. 기능성 오인 → 의약품 오인 for 기미. Shown whenever the claim contains
+ * one of a ref's terms, even if the related clause is already a result: the note states the condition (e.g. the 별표 2
+ * exception needs 심사(보고)) that the two excerpts leave to be pieced together. One line per set of terms: a ref to a
+ * clause the search left out wins; otherwise the line names the result that already shows the clause.
  */
-function refLines(claim: ClaimOutcome, level: Level): string[] {
+function refLines(claim: ClaimOutcome, claimNumber: number, level: Level): string[] {
   const results = claim.results.slice(0, level.maxResults);
-  const present = new Set(results.map((result) => byId.get(result.chunk_id)?.unitId));
+  const position = new Map<string, number>();
+  results.forEach((result, j) => {
+    const unitId = byId.get(result.chunk_id)?.unitId;
+    if (unitId && !position.has(unitId)) position.set(unitId, j + 1);
+  });
   const text = claim.claim_text.normalize('NFKC');
-  const out: string[] = [];
+  const chosen = new Map<string, RegulationRef>();
   for (const result of results) {
     for (const ref of byId.get(result.chunk_id)?.refs ?? []) {
-      if (present.has(ref.unitId) || !ref.terms.some((term) => text.includes(term))) continue;
-      present.add(ref.unitId);
-      const target = byId.get(`${ref.unitId}-p1`);
-      const where = target ? ` ${KIND_SHORT[target.kind]} · ${target.section}` : '';
-      out.push(`  참조 → ${ref.unitId}${where}: ${ref.note}`);
+      if (!ref.terms.some((term) => text.includes(term))) continue;
+      const key = [...ref.terms].sort().join('·');
+      const current = chosen.get(key);
+      if (!current || (position.has(current.unitId) && !position.has(ref.unitId))) chosen.set(key, ref);
     }
   }
-  return out;
+  return [...chosen.values()].map((ref) => {
+    const target = byId.get(`${ref.unitId}-p1`);
+    const where = target ? ` ${KIND_SHORT[target.kind]} · ${target.section}` : '';
+    const shown = position.get(ref.unitId);
+    return `  참조 → ${ref.unitId}${shown ? ` (결과 ${claimNumber}-${shown})` : where}: ${ref.note}`;
+  });
 }
 
 function render(outcome: RegulationSearchOutcome, level: Level): string {
@@ -332,7 +342,7 @@ function render(outcome: RegulationSearchOutcome, level: Level): string {
       if (fresh.length > 0) lines.push(`  ${shownBefore ? '(추가) ' : ''}${joinItems(fresh, budget)}`);
       else if (shownBefore) lines.push(`  발췌는 ${seen.label} 참고`);
     });
-    lines.push(...refLines(claim, level));
+    lines.push(...refLines(claim, i + 1, level));
   });
 
   // Provisions, notes and any shortening notice come before the claims: if a client still cuts the text, only the
