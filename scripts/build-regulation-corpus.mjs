@@ -17,8 +17,8 @@ const ALIAS_PREFIX = '검색어:';
 //   Write aliases from the clause itself, never from evaluation queries.
 // - "근거: …" is the provision and sanction that may apply if the expression is used. Shown with results and kept out
 //   of embeddings and keyword search (every violation clause shares those article numbers).
-// - "참조: a · b → <다른 조항 파일명> | 설명" points to a related clause. When a claim contains a or b and that clause
-//   is not among its results, the result text adds the pointer. Shown only, never searched. Trigger words must come
+// - "참조: a · b → <다른 조항 파일명> | 설명" points to a related clause. When a claim contains a or b, the result text
+//   adds the pointer once per set of terms (src/regulation/claims.ts refLines). Shown only, never searched. Trigger words must come
 //   from regulation wording (either clause or its aliases), never from evaluation queries.
 const BASIS_PREFIX = '근거:';
 const REF_PREFIX = '참조:';
