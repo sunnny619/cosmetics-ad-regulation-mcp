@@ -2,7 +2,7 @@
 // node scripts/build-regulation-corpus.mjs 를 실행하세요.
 import type { RegulationChunk, RegulationUnit } from './types';
 
-export const CORPUS_VERSION = "5b41adf8f5207936";
+export const CORPUS_VERSION = "2754242e50eec2ae";
 
 export const REGULATION_UNITS: readonly RegulationUnit[] = [
   {
@@ -1369,9 +1369,6 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
     "aliases": [
       "질병",
       "치료",
-      "기미",
-      "주근깨",
-      "과색소침착",
       "염증",
       "통증",
       "아토피",
