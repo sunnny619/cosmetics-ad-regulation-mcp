@@ -2,7 +2,7 @@
 // node scripts/build-regulation-corpus.mjs 를 실행하세요.
 import type { RegulationChunk, RegulationUnit } from './types';
 
-export const CORPUS_VERSION = "2754242e50eec2ae";
+export const CORPUS_VERSION = "afdd72a70b651da0";
 
 export const REGULATION_UNITS: readonly RegulationUnit[] = [
   {
@@ -1266,7 +1266,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
         ],
         "unit": "지침_별표1_의약품오인_질병의학적효능",
         "unitId": "r024",
-        "note": "기미·주근깨(과색소침착증)는 [별표 1] 의약품 오인 금지표현에도 있습니다. [별표 2] 1.에 해당하는 표현만 예외입니다."
+        "note": "기미·주근깨(과색소침착증)는 [별표 1] 의약품 오인 금지표현에도 있습니다. 예외는 [별표 2] 1.(\"기미, 주근깨 완화에 도움\", 미백 기능성화장품 심사(보고) 자료로 입증)뿐이며, 심사(보고)를 받지 않은 제품에는 예외가 적용되지 않습니다."
       }
     ],
     "sourceTitle": "화장품 표시·광고 관리 지침",
@@ -1391,7 +1391,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
         ],
         "unit": "지침_별표2_실증대상_1_기능성자료",
         "unitId": "r031",
-        "note": "기미·주근깨의 예외인 [별표 2] 1.은 \"기미, 주근깨 완화에 도움\" 표현이며 미백 기능성화장품 심사(보고) 자료로 입증합니다."
+        "note": "기미·주근깨의 예외인 [별표 2] 1.은 \"기미, 주근깨 완화에 도움\" 표현이며 미백 기능성화장품 심사(보고) 자료로 입증합니다. 심사(보고)를 받지 않은 제품에는 예외가 적용되지 않습니다."
       }
     ],
     "sourceTitle": "화장품 표시·광고 관리 지침",
@@ -1648,7 +1648,7 @@ export const REGULATION_CHUNKS: readonly RegulationChunk[] = [
         ],
         "unit": "지침_별표1_의약품오인_질병의학적효능",
         "unitId": "r024",
-        "note": "기미·주근깨(과색소침착증)는 [별표 1] 의약품 오인 금지표현에도 있습니다. [별표 2] 1.에 해당하는 표현만 예외입니다."
+        "note": "기미·주근깨(과색소침착증)는 [별표 1] 의약품 오인 금지표현에도 있습니다. 예외는 [별표 2] 1.(\"기미, 주근깨 완화에 도움\", 미백 기능성화장품 심사(보고) 자료로 입증)뿐이며, 심사(보고)를 받지 않은 제품에는 예외가 적용되지 않습니다."
       }
     ],
     "sourceTitle": "화장품 표시·광고 관리 지침",

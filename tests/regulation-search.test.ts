@@ -254,7 +254,7 @@ describe('related clauses (참조)', () => {
   it('points from 기능성 오인 to 의약품 오인 when a 기미 claim did not find it, once per clause', async () => {
     const text = await textFor('주근깨가 옅어지는 화이트닝 세럼', [functional.chunkIds[0], exception.chunkIds[0]]);
     expect(text.match(new RegExp(`참조 → ${disease.unitId} `, 'g'))).toHaveLength(1);
-    expect(text).toContain('[별표 2] 1.에 해당하는 표현만 예외');
+    expect(text).toContain('심사(보고)를 받지 않은 제품에는 예외가 적용되지 않습니다');
   });
 
   it('points from 의약품 오인 back to the 별표 2 exception', async () => {
